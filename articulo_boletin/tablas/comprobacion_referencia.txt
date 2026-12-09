@@ -1,0 +1,2 @@
+P3: diferencia maxima entre las referencias DOP853 (1e-13) y Radau (1e-12): 2.887e-12 m
+Tiro vertical con arrastre cuadratico: referencia numerica contra solucion cerrada: 1.442e-12 m

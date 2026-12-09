@@ -1,0 +1,7 @@
+,Peso,Euler,RK4,RK45,DOP853,BDF,LSODA
+Precisión en posición,0.3,1.0,4.1,4.43,5.0,2.29,3.47
+Eficiencia,0.2,1.0,4.62,4.71,4.4,4.52,5.0
+Convergencia,0.15,1.03,4.38,5.0,5.0,1.59,2.98
+Consistencia física,0.15,1.0,4.33,4.5,5.0,2.58,3.68
+Estabilidad,0.2,1.0,4.19,3.54,5.0,2.7,3.73
+Total ponderado,1.0,1.0,4.3,4.4,4.88,2.76,3.78

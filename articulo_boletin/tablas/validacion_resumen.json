@@ -1,0 +1,9 @@
+{
+  "elevacion": 82.5,
+  "elevacion_estimada_con_gps": 82.55,
+  "elevacion_nominal_del_riel": 88.0,
+  "despegue_reloj_s": 1231.6759990607006,
+  "altura_plataforma_m": 3.8301168000000003,
+  "altura_ultimo_punto_m": 394.6760712,
+  "apogeo_con_la_configuracion_anterior_del_simulador": 7078.31
+}

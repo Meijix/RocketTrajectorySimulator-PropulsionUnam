@@ -1,0 +1,10 @@
+{
+  "0.001": {
+    "pasos_adams": 91,
+    "pasos_bdf": 997
+  },
+  "1e-06": {
+    "pasos_adams": 325,
+    "pasos_bdf": 3212
+  }
+}

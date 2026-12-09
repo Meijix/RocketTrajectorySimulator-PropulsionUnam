@@ -1,0 +1,129 @@
+{
+  "descripcion": "Condiciones del vuelo del Xitle II (Spaceport America Cup, 22 de junio de 2024) a partir del perfil medido por HALAS",
+  "fuente": "Honeywell HALAS, perfil '1626Z 22 Jun 2024' (HALAS_20240622160436_avg.SH4); el despegue fue hacia las 18:20 UTC (12:20 hora local)",
+  "sitio": {
+    "latitud": 32.94751,
+    "longitud": -106.91019,
+    "altitud_m": 1395.0,
+    "fuente": "posición del rastreador GPS en la plataforma; altitud de la estación de tierra"
+  },
+  "lanzamiento": {
+    "fecha": "2024-06-22",
+    "azimut_riel_grados": 220.0,
+    "elevacion_riel_grados": 82.5,
+    "nota": "azimut: rumbo de la trayectoria GPS en el ascenso. Elevación: estimada con la trayectoria GPS; es la elevación con la que la simulación pasa por la altura del último punto GPS a la distancia horizontal medida (validacion.elevacion_estimada). El ángulo nominal del riel era de 88 grados"
+  },
+  "atmosfera": {
+    "delta_T_ISA_K": 18.57,
+    "presion_sitio_Pa": 85545.0,
+    "error_densidad_max": 0.0125,
+    "error_densidad_medio": 0.0003,
+    "nota": "delta_T: promedio de (T medida - T estándar) de 5500 a 27000 ft; presión del sitio: la que mejor reproduce las presiones medidas; error_densidad: densidad del modelo entre la medida, menos 1"
+  },
+  "viento": {
+    "rafagas": "ninguna (viento medio del perfil)",
+    "niveles": [
+      {
+        "altitud_msnm": 2438.4,
+        "rapidez_ms": 1.08,
+        "direccion_desde_grados": 121.0
+      },
+      {
+        "altitud_msnm": 2743.2,
+        "rapidez_ms": 1.44,
+        "direccion_desde_grados": 153.0
+      },
+      {
+        "altitud_msnm": 3048.0,
+        "rapidez_ms": 1.54,
+        "direccion_desde_grados": 150.0
+      },
+      {
+        "altitud_msnm": 3352.8,
+        "rapidez_ms": 1.44,
+        "direccion_desde_grados": 116.0
+      },
+      {
+        "altitud_msnm": 3657.6,
+        "rapidez_ms": 2.06,
+        "direccion_desde_grados": 90.0
+      },
+      {
+        "altitud_msnm": 3962.4,
+        "rapidez_ms": 3.19,
+        "direccion_desde_grados": 108.0
+      },
+      {
+        "altitud_msnm": 4267.2,
+        "rapidez_ms": 4.58,
+        "direccion_desde_grados": 133.0
+      },
+      {
+        "altitud_msnm": 4572.0,
+        "rapidez_ms": 5.14,
+        "direccion_desde_grados": 142.0
+      },
+      {
+        "altitud_msnm": 4876.8,
+        "rapidez_ms": 4.84,
+        "direccion_desde_grados": 147.0
+      },
+      {
+        "altitud_msnm": 5181.6,
+        "rapidez_ms": 3.4,
+        "direccion_desde_grados": 167.0
+      },
+      {
+        "altitud_msnm": 5486.4,
+        "rapidez_ms": 2.78,
+        "direccion_desde_grados": 210.0
+      },
+      {
+        "altitud_msnm": 5791.2,
+        "rapidez_ms": 3.5,
+        "direccion_desde_grados": 224.0
+      },
+      {
+        "altitud_msnm": 6096.0,
+        "rapidez_ms": 4.22,
+        "direccion_desde_grados": 226.0
+      },
+      {
+        "altitud_msnm": 6400.8,
+        "rapidez_ms": 4.78,
+        "direccion_desde_grados": 225.0
+      },
+      {
+        "altitud_msnm": 6705.6,
+        "rapidez_ms": 5.76,
+        "direccion_desde_grados": 225.0
+      },
+      {
+        "altitud_msnm": 7010.4,
+        "rapidez_ms": 6.33,
+        "direccion_desde_grados": 222.0
+      },
+      {
+        "altitud_msnm": 7315.2,
+        "rapidez_ms": 6.74,
+        "direccion_desde_grados": 218.0
+      },
+      {
+        "altitud_msnm": 7620.0,
+        "rapidez_ms": 8.13,
+        "direccion_desde_grados": 219.0
+      },
+      {
+        "altitud_msnm": 7924.8,
+        "rapidez_ms": 9.16,
+        "direccion_desde_grados": 219.0
+      },
+      {
+        "altitud_msnm": 8229.6,
+        "rapidez_ms": 9.21,
+        "direccion_desde_grados": 218.0
+      }
+    ],
+    "nota": "direccion_desde: de dónde viene el viento, en grados desde el norte en sentido horario; sin medición por debajo de 8000 ft"
+  }
+}
