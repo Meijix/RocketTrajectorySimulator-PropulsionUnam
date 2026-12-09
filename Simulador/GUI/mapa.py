@@ -45,8 +45,10 @@ def _elegir_zoom(lat_min, lat_max, lon_min, lon_max, max_teselas):
     return 2
 
 
-def descargar_mosaico(latitudes, longitudes, margen=0.35, max_teselas=4, espera=6.0):
+def descargar_mosaico(latitudes, longitudes, margen=0.35, max_teselas=4, espera=6.0, proporcion=1.7):
     """Descarga las teselas que cubren los puntos dados (con un margen alrededor).
+
+    `proporcion` es el ancho mínimo de la zona respecto a su alto.
 
     Devuelve un diccionario con la imagen (arreglo alto x ancho x 3), el zoom y la extensión
     en píxeles para matplotlib (`extent` de imshow), o None si no se pudo descargar.
@@ -57,6 +59,12 @@ def descargar_mosaico(latitudes, longitudes, margen=0.35, max_teselas=4, espera=
     d_lat = max((lat_max - lat_min) * margen, 0.003)
     d_lon = max((lon_max - lon_min) * margen, 0.003)
     lat_min, lat_max, lon_min, lon_max = lat_min - d_lat, lat_max + d_lat, lon_min - d_lon, lon_max + d_lon
+    # La zona se ensancha hasta ser apaisada (como el panel donde se dibuja), para que el mapa
+    # cubra todo el panel y no quede una franja sin teselas a los lados
+    ancho = (lon_max - lon_min) * math.cos(math.radians((lat_min + lat_max) / 2))
+    if ancho < proporcion * (lat_max - lat_min):
+        extra = (proporcion * (lat_max - lat_min) - ancho) / math.cos(math.radians((lat_min + lat_max) / 2)) / 2
+        lon_min, lon_max = lon_min - extra, lon_max + extra
 
     zoom = _elegir_zoom(lat_min, lat_max, lon_min, lon_max, max_teselas)
     xs, ys = a_pixeles([lat_max, lat_min], [lon_min, lon_max], zoom)

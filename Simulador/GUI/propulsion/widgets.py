@@ -8,7 +8,8 @@ import customtkinter as ctk
 import matplotlib
 from matplotlib import font_manager
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
-from matplotlib.colors import to_hex
+import numpy as np
+from matplotlib.colors import hsv_to_rgb, rgb_to_hsv, to_hex
 from matplotlib.figure import Figure
 
 from .tema import Tema, a_numero, fuente
@@ -227,3 +228,21 @@ def barra_herramientas(lienzo, master):
             pass
     return barra
 
+
+_mapas_oscuros = {}
+
+
+def imagen_mapa(imagen):
+    """Imagen del mapa de fondo para el modo en uso. En modo oscuro se invierte la luz sin cambiar
+    los colores (el agua sigue azul y los parques verdes) y se atenúa, para que no deslumbre."""
+    if Tema.modo != "oscuro":
+        return imagen
+    clave = id(imagen)
+    if clave not in _mapas_oscuros:
+        tono = rgb_to_hsv(1.0 - np.clip(imagen[..., :3], 0, 1))
+        tono[..., 0] = (tono[..., 0] + 0.5) % 1.0      # devuelve cada color a su tono original
+        tono[..., 1] *= 0.6
+        tono[..., 2] = 0.08 + 0.62 * tono[..., 2]
+        _mapas_oscuros.clear()                          # solo se guarda el último
+        _mapas_oscuros[clave] = hsv_to_rgb(tono)
+    return _mapas_oscuros[clave]

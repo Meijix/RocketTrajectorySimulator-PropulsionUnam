@@ -9,7 +9,7 @@ import numpy as np
 from Simulador.GUI import backend, mapa
 from .pestana_tablas import TABLAS
 from .tema import Tema, a_numero, estado_margen, fuente, fuente_tk
-from .widgets import Selector, boton, campo, colocar_figura, deslizador, figura, nota, panel, titulo
+from .widgets import Selector, boton, campo, colocar_figura, deslizador, figura, imagen_mapa, nota, panel, titulo
 
 
 class PestanaSimulacion(ctk.CTkScrollableFrame):
@@ -89,7 +89,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         self.ax_mapa.clear()
         for lado in self.ax_mapa.spines.values():
             lado.set_visible(False)
-        self.ax_mapa.imshow(fondo["imagen"], extent=fondo["extent"], interpolation="bilinear")
+        self.ax_mapa.imshow(imagen_mapa(fondo["imagen"]), extent=fondo["extent"], interpolation="bilinear")
         x, y = mapa.a_pixeles(lat, lon, fondo["zoom"])
         self.ax_mapa.plot(x, y, marker="^", color=Tema.VERDE, markersize=11, markeredgecolor=Tema.FONDO, markeredgewidth=1.5)
         izq, der, abajo, arriba = fondo["limites"]
