@@ -24,7 +24,7 @@ Mi tesis completa está en el repositorio: [Tesis_UNAM_NataliaMejBau_COMPLETAFIN
   </tr>
   <tr>
     <td align="center">Esquema del Xitle II con su CG y CP.</td>
-    <td align="center">Vuelo libre del Xitle II con DOP853.</td>
+    <td align="center">Vuelo libre del Xitle II.</td>
   </tr>
 </table>
 
@@ -262,7 +262,9 @@ Los cuatro primeros los programé para la tesis y están en `Paquetes/PaqueteEDO
 
 Ojo con los nombres: el `RK45` de SciPy no es Runge-Kutta-Fehlberg sino Dormand-Prince 5(4). Los dos son pares de orden 4 y 5, pero con coeficientes distintos. El Fehlberg es `RKF45`.
 
-En los métodos de paso fijo el paso configurado es el que se usa siempre. En los adaptativos es el paso máximo. La integración se detiene al tocar el suelo, o al llegar al tiempo máximo (1000 s por defecto) si no hay impacto antes.
+El método por omisión es `RK45`, que en la comparación sobre el vuelo completo resultó el más económico y robusto (la carpeta `articulo_boletin/` tiene ese estudio).
+
+En los métodos de paso fijo el paso configurado es el que se usa siempre, y en `RKF45` es el paso inicial y el máximo. En los métodos de SciPy el paso lo decide el control de error, con tolerancia relativa de 1e-6, absoluta de 1e-9 y un paso máximo de 1 s (`Vuelo.rtol`, `Vuelo.atol` y `Vuelo.paso_maximo`); el paso configurado es solo el primer paso, y la trayectoria se guarda con el intervalo de salida usando el interpolante continuo del método. `BDF` es la excepción: su paso se acota además con el paso configurado, porque con paso libre su iteración de Newton puede fallar en las discontinuidades. La integración se detiene al tocar el suelo, o al llegar al tiempo máximo (1000 s por defecto) si no hay impacto antes.
 
 La lista de métodos, con sus nombres, está en un solo lugar (`Paquetes/PaqueteEDOs/metodos.py`) y de ahí la toman el simulador, la interfaz y todas las comparaciones.
 
@@ -272,19 +274,19 @@ La lista de métodos, con sus nombres, está en un solo lugar (`Paquetes/Paquete
 python -m Simulador.Visualizacion.compare_integ
 ```
 
-Simula el mismo vuelo con los nueve métodos y los compara con una solución de referencia (DOP853 con un paso cinco veces menor). Guarda la tabla y las figuras en `Simulador/Resultados/OutputFiles/ComparacionIntegradores/`. Para el vuelo libre del Xitle II con paso de 0.01 s:
+Simula el mismo vuelo con los nueve métodos y los compara con una solución de referencia (DOP853 con tolerancia de 1e-10 y paso máximo de 0.005 s). Guarda la tabla y las figuras en `Simulador/Resultados/OutputFiles/ComparacionIntegradores/`. Para el vuelo libre del Xitle II, con paso de 0.01 s en los métodos propios y el control de error descrito arriba en los de SciPy:
 
 | Método | Apogeo | Diferencia de apogeo con la referencia | Evaluaciones de f | Tiempo de cómputo |
 | --- | --- | --- | --- | --- |
-| Euler | 7083 m | 0.77 m | 8 320 | 2.0 s |
-| RK2 | 7082 m | −0.09 m | 16 638 | 3.0 s |
-| RK4 | 7083 m | 0.05 m | 33 276 | 4.9 s |
-| RKF45 | 7083 m | 0.01 m | 50 352 | 7.1 s |
-| RK23 | 7082 m | −0.16 m | 24 992 | 4.1 s |
-| RK45 | 7082 m | −0.17 m | 49 928 | 6.9 s |
-| DOP853 | 7083 m | 0.11 m | 99 920 | 12.7 s |
-| BDF | 7082 m | −0.22 m | 16 910 | 3.7 s |
-| LSODA | 7082 m | −0.07 m | 12 263 | 2.5 s |
+| Euler | 7083 m | 0.82 m | 8 320 | 3.3 s |
+| RK2 | 7082 m | −0.04 m | 16 638 | 5.5 s |
+| RK4 | 7083 m | 0.09 m | 33 276 | 10.2 s |
+| RKF45 | 7083 m | 0.05 m | 50 352 | 13.0 s |
+| RK23 | 7082 m | −0.02 m | 19 958 | 6.3 s |
+| RK45 | 7083 m | 0.19 m | 9 692 | 3.9 s |
+| DOP853 | 7082 m | −0.01 m | 17 462 | 4.9 s |
+| BDF | 7082 m | −0.15 m | 19 531 | 8.9 s |
+| LSODA | 7083 m | 0.05 m | 14 637 | 5.5 s |
 
 Los tiempos dependen de la máquina; las evaluaciones de f no.
 
@@ -329,7 +331,7 @@ Las propiedades de la fibra de carbono son valores de catálogo: hay que sustitu
 
 El Xitle II voló el 22 de junio de 2024 en Spaceport America. Hay tres registros: la trayectoria GPS del rastreador Featherweight, la altura de la telemetría ASYB y la curva de altura contra tiempo. El cohete bajó sin paracaídas: el último punto GPS lo muestra a 399 m de altura cayendo a 273 m/s.
 
-La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre, DOP853):
+La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre, RK45):
 
 | | Vuelo real | Simulación |
 | --- | --- | --- |
@@ -337,7 +339,7 @@ La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre,
 | Tiempo al apogeo | unos 40 s | 41.7 s |
 | Distancia horizontal en el apogeo | 2532 m | 2471 m |
 | Rumbo de la trayectoria | 220° | 221° |
-| Punto de caída | último GPS en 32.91602°, −106.94135°, a 4553 m del sitio | 32.91678°, −106.94153°, a 4499 m |
+| Punto de caída | último GPS en 32.91602°, −106.94135°, a 4553 m del sitio | 32.91678°, −106.94153°, a 4500 m |
 | Velocidad de caída | 273 m/s a 399 m de altura | 285 m/s en el impacto |
 
 La trayectoria sobre el terreno coincide bien: el impacto simulado queda a 86 m del último punto GPS, que todavía estaba en el aire. La elevación del riel se ajustó para eso, así que no es una predicción independiente. El apogeo sale 7.8 % por encima del medido.

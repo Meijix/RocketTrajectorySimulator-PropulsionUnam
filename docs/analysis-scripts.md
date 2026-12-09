@@ -1,6 +1,6 @@
 # Plots, animations and comparisons
 
-These scripts work on flights that were already simulated, or compare integration methods with each other. Most of them read the files in `Simulador/Resultados/OutputFiles/VueloLibre-DOP853-100/`, so run a free flight first if that folder is out of date.
+These scripts work on flights that were already simulated, or compare integration methods with each other. Most of them read the files in `Simulador/Resultados/OutputFiles/VueloLibre-RK45-100/`, so run a free flight first if that folder is out of date.
 
 ```bash
 python -m Simulador.src.VueloLibre
@@ -32,7 +32,7 @@ The plots cover the wind (speed and direction in time, histograms, wind rose), t
 python -m Simulador.Visualizacion.compare_integ
 ```
 
-The reference is DOP853 with a maximum step five times smaller than `dt` from the conditions module. For each method the script records apogee, apogee and impact times, top speed, number of steps, derivative evaluations, run time, and three differences with the reference (apogee, impact time and the root mean square of the height over the whole flight).
+The reference is DOP853 with tolerances of 1e-10 and a maximum step of half the `dt` from the conditions module. For each method the script records apogee, apogee and impact times, top speed, number of steps, derivative evaluations, run time, and three differences with the reference (apogee, impact time and the root mean square of the height over the whole flight).
 
 It writes `tabla_integradores.csv` and a `figuras/` folder to `Simulador/Resultados/OutputFiles/ComparacionIntegradores/`. The figures show height, speed, pitch angle and pitch rate against time for all methods, and bar charts of apogee, apogee time, impact time and top speed.
 

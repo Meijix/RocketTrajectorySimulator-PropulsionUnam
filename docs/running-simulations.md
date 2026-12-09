@@ -19,10 +19,10 @@ python -m Simulador.src.VueloParacaidas   # drogue parachute at apogee
 | `viento_actual` | profile of the flight day, seed 2024 | wind |
 | `atmosfera_actual` | standard atmosphere plus 20 K at 1395 m | atmosphere |
 | `estado` | at rest on the rail | initial state |
-| `dt` | 0.01 | step in seconds, or maximum step for adaptive methods |
+| `dt` | 0.01 | step in seconds for my integrators; for the SciPy methods it is only the first step, and the error control sets the rest |
 | `t_max` | 400 | time limit in seconds |
-| `dt_out` | equal to `dt` | interval between saved points for my integrators |
-| `integrador_actual` | `DOP853` | integrator key |
+| `dt_out` | equal to `dt` | interval between saved points |
+| `integrador_actual` | `RK45` | integrator key |
 
 To change the integrator, set `integrador_actual` to any key from the [catalog](integrators.md#catalog). To use a constant wind, replace `viento_actual` with a `Viento` built by hand. A commented line in the file shows an example. To use the sea level standard atmosphere, set `atmosfera_actual = atmosfera()`.
 
@@ -57,11 +57,11 @@ To simulate a different rocket, copy this file, change the components and import
 
 [VueloParacaidas.py](../Simulador/src/VueloParacaidas.py) does the same with a parachute of Cd 1.2 and area 0.802 m² that opens at apogee.
 
-Both print the run time. A free flight with DOP853 and a step of 0.01 s takes around ten seconds.
+Both print the run time. A free flight with RK45 takes a few seconds.
 
 ## Output files
 
-Each script writes two files to `Simulador/Resultados/OutputFiles/<flight type>-<integrator>-100/`. With the default settings those folders are `VueloLibre-DOP853-100` and `VueloParacaidas-DOP853-100`. A new run overwrites the previous one in the same folder.
+Each script writes two files to `Simulador/Resultados/OutputFiles/<flight type>-<integrator>-100/`. With the default settings those folders are `VueloLibre-RK45-100` and `VueloParacaidas-RK45-100`. A new run overwrites the previous one in the same folder.
 
 `datos.csv` has one row per saved time.
 
