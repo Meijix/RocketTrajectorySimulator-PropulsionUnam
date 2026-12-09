@@ -9,7 +9,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # --- Rutas de archivos ---
 ruta_experimental = os.path.join(RAIZ, 'Archivos', 'DatosVuelo', 'DatosExperimentalesLimpios.csv')
 #ruta_simulada = r'C:\Users\Natalia\OneDrive\Archivos\Tesis\GitHubCode\SimuladorVueloNat\3DOF-Rocket-PU\Simulador\Resultados\OutputFiles\VueloLibre-DOP853-110\datos.csv'
-ruta_simulada = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+ruta_simulada = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 ruta_openrocket = os.path.join(RAIZ, 'Archivos', 'VueloOpenRocket.csv')
 ruta_openrocket = os.path.join(RAIZ, 'Archivos', 'OpenRocketViento.csv')
 
@@ -152,7 +152,7 @@ plt.figure(figsize=(12, 8))
 #plt.plot(t_asyb, alt_asyb, label='Telemetría ASYB', color='orange', linewidth=2, alpha=0.8)
 plt.plot(t_ftw, alt_ftw, label='GPS FTW', color='blue', linewidth=2, alpha=0.8)
 # --- Graficar simulaciones ---
-plt.plot(t_sim, alt_sim, label='Simulación DOP853', color='red', linestyle='--', linewidth=2, alpha=0.9)
+plt.plot(t_sim, alt_sim, label='Simulación RK45', color='red', linestyle='--', linewidth=2, alpha=0.9)
 plt.plot(t_or, alt_or, label='Simulación OpenRocket', color='green', linestyle='-.', linewidth=2, alpha=0.9)
 
 # --- Marcar apogeos ---
@@ -168,7 +168,7 @@ def marcar_apogeo1(t, alt, nombre, color):
 
 #marcar_apogeo(t_asyb, alt_asyb, 'Apogeo ASYB', 'orange')
 marcar_apogeo1(t_ftw, alt_ftw, 'Apogeo FTW', 'blue')
-marcar_apogeo(t_sim, alt_sim, 'Apogeo Sim DOP853', 'red')
+marcar_apogeo(t_sim, alt_sim, 'Apogeo Sim RK45', 'red')
 #marcar_apogeo(t_sim1, alt_sim1, 'Apogeo Sim DOP853-100', 'green')
 marcar_apogeo(t_or, alt_or, 'Apogeo OpenRocket', 'green')
 
@@ -192,8 +192,8 @@ plt.plot(t_ftw, horizontalv, label='Vel Hor Exp', color='blue', linewidth=2, alp
 plt.plot(t_ftw, verticalv, label='Vel Vert Exp', color='orange', linewidth=2, alpha=0.8)
 
 # --- Graficar simulaciones ---
-plt.plot(t_sim, horizontalv_sim, label='Vel Hor Sim DOP853', color='red', linestyle='--', linewidth=2, alpha=0.9)
-plt.plot(t_sim, verticalv_sim, label='Vel Vert Sim DOP853', color='green', linestyle='--', linewidth=2, alpha=0.9)
+plt.plot(t_sim, horizontalv_sim, label='Vel Hor Sim RK45', color='red', linestyle='--', linewidth=2, alpha=0.9)
+plt.plot(t_sim, verticalv_sim, label='Vel Vert Sim RK45', color='green', linestyle='--', linewidth=2, alpha=0.9)
 
 
 plt.plot(t_or, vx_or, label='Vel Hor OR', color='purple', linestyle=':', linewidth=2)
@@ -218,7 +218,7 @@ plt.show()
 ###graficar el desplazamiento horizontal
 plt.figure(figsize=(10,6))
 plt.plot(t_ftw, desp_ftw, label='FTW', color='blue', linewidth=2, alpha=0.8)
-plt.plot(t_sim, desp_sim, label='Sim DOP853', color='red', linestyle='--', linewidth=2, alpha=0.9)
+plt.plot(t_sim, desp_sim, label='Sim RK45', color='red', linestyle='--', linewidth=2, alpha=0.9)
 plt.plot(t_or, desp_or, label='OpenRocket', color='green', linestyle='-.', linewidth=2, alpha=0.9)
 #marker en los maximos
 marcar_apogeo1(t_ftw, desp_ftw, 'Máx FTW', 'blue')
@@ -258,7 +258,7 @@ print("Altitud Máxima OpenRocket:", f"{alt_or.max():.2f}", "m")
 
 # --- Desplazamientos máximos ---
 print("\nDesplazamiento Experimental:", f"{desp_ftw.max():.2f}", "m")
-print("Desplazamiento Sim DOP853:", f"{desp_sim.max():.2f}", "m")
+print("Desplazamiento Sim RK45:", f"{desp_sim.max():.2f}", "m")
 print("Desplazamiento OpenRocket:", f"{desp_or.max():.2f}", "m")
 
 # --- Tiempos de apogeo ---

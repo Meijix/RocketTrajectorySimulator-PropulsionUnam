@@ -51,12 +51,13 @@ estado=np.array([x0, y0, z0, vx0, vy0, vz0, theta0, omega0])
 #estado=list(estado)
 #print(estado)
 #Parametros de la simulacion
-dt = 0.01 #0.1 #[s]
+dt = 0.01 #0.1 #[s] paso de los integradores propios; en los de SciPy solo es el primer paso (el resto lo fija el control de error)
 t_max = 1000 #[s] tiempo maximo; la simulacion termina antes si hay impacto
 dt_out = dt  # intervalo de guardado; debe ser multiplo de dt (si es menor, limita el paso de los integradores propios)
 integrador_actual = 'RungeKutta4'
 #integrador_actual = 'Euler'
-#integrador_actual = 'RK45'
-integrador_actual = 'DOP853'
+#integrador_actual = 'DOP853'
+# Dormand-Prince 5(4): el mas economico y robusto en el vuelo completo (ver articulo_boletin/rigidez.py)
+integrador_actual = 'RK45'
 #integrador_actual = 'LSODA'
 #integrador_actual = 'BDF'

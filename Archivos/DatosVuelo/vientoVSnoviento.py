@@ -8,7 +8,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 # --- Rutas de archivos ---
 ruta_simulada = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-110', 'datos.csv')
-ruta_simulada2 = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+ruta_simulada2 = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 
 
 # --- Cargar datos ---

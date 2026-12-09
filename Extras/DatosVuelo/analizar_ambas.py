@@ -7,7 +7,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # Load the three uploaded files
 file1_path = os.path.join(RAIZ, 'Archivos', 'DatosVuelo', 'ASYB.csv')
 file2_path = os.path.join(RAIZ, 'Archivos', 'DatosVuelo', 'FTW.csv')
-file3_path = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+file3_path = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 # Load CSV files
 print("Ruta1:", file1_path)
 print("Ruta2:", file2_path)

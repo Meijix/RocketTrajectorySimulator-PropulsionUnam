@@ -22,7 +22,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # Leer los datos de la simulación desde el archivo CSV
 #ruta = r'C:\Users\Natalia\OneDrive\Archivos\Tesis\GithubCode\SimuladorVueloNat\3DOF-Rocket-PU\Simulador\Resultados\OutputFiles\VueloLibre-RungeKutta4-100\datos.csv'
 
-ruta = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+ruta = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 
 datos_simulacion = pd.read_csv(ruta)
 (tiempos, posiciones, velocidades, thetas, omegas, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) = extraer_datoscsv(datos_simulacion)
@@ -30,7 +30,7 @@ datos_simulacion = pd.read_csv(ruta)
 
 #########################################
 # Leer los datos de la simulación desde el archivo JSON
-with open(os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.json'), 'r', encoding= 'utf-8') as f:
+with open(os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.json'), 'r', encoding= 'utf-8') as f:
     datos = json.load(f)
 # Extraer los datos del json
 (_, t_MECO, tiempo_salida_riel, tiempo_apogeo, tiempo_impacto,

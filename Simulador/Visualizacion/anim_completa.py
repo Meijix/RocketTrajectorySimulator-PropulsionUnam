@@ -20,7 +20,7 @@ import os
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 
-ruta=os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+ruta=os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 # Leer datos de simulación
 datos_simulacion = pd.read_csv(ruta)
 (tiempos, posiciones, _, thetas, omegas, CPs, CGs, _,
@@ -29,7 +29,7 @@ datos_simulacion = pd.read_csv(ruta)
             accels, _, accangs, Gammas, Alphas, torcas, _, _) = extraer_datoscsv(datos_simulacion)
 
 
-ruta_json=os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.json')
+ruta_json=os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.json')
 with open(ruta_json, 'r', encoding='utf-8') as f:
     datos = json.load(f)
 (_, t_MECO, tiempo_salida_riel, tiempo_apogeo, tiempo_impacto, max_altitude, _, _, _) = extraer_datosjson(datos)

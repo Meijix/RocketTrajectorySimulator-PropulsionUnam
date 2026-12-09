@@ -20,9 +20,9 @@ import os
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 #Elegir que vuelo se va a graficar
-archivo_csv = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.csv')
+archivo_csv = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.csv')
 #########################
-archivo_json = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-DOP853-100', 'datos.json')
+archivo_json = os.path.join(RAIZ, 'Simulador', 'Resultados', 'OutputFiles', 'VueloLibre-RK45-100', 'datos.json')
 
 
 ###############################################

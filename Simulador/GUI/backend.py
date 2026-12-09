@@ -30,8 +30,10 @@ from Paquetes.utils.geografia import a_geograficas, direccion_viento_simulador, 
 from Simulador.GUI import mapa
 from Simulador.src import dia_de_vuelo
 
-# Todos los métodos del catálogo; DOP853 primero porque es el que se usa por defecto
-INTEGRADORES = ["DOP853"] + [clave for clave in CLAVES_VUELO if clave != "DOP853"]
+# Todos los métodos del catálogo; RK45 (Dormand-Prince 5(4)) primero porque es el que se usa por
+# defecto: es el más económico y robusto en el vuelo completo (ver articulo_boletin/rigidez.py)
+INTEGRADOR_POR_DEFECTO = "RK45"
+INTEGRADORES = [INTEGRADOR_POR_DEFECTO] + [clave for clave in CLAVES_VUELO if clave != INTEGRADOR_POR_DEFECTO]
 RECUPERACION = ["Vuelo libre (sin paracaídas)", "Paracaídas drogue en el apogeo", "Dos etapas: drogue en el apogeo y principal"]
 VIENTOS = ["Perfil del día del vuelo (22-jun-2024)", "Constante (campos de abajo)"]
 # Materiales para la comprobación de resistencia: nombre visible -> clave en Archivos/estructura_xitle.json
@@ -81,7 +83,7 @@ PARAMS_XITLE = {
     "wind_mode": VIENTOS[0],
     "wind_base_speed": 2, "wind_from": 195, "wind_mean_speed": 1, "wind_speed_var": 1, "wind_angle_var": 15, "wind_seed": "",
     "rail_len": 10, "rail_angle": 83, "rail_azimuth": 220,
-    "sim_max_time": 1000, "sim_time_step": 0.01, "load_gust": 9, "integrator": "DOP853", "recovery": RECUPERACION[0],
+    "sim_max_time": 1000, "sim_time_step": 0.01, "load_gust": 9, "integrator": INTEGRADOR_POR_DEFECTO, "recovery": RECUPERACION[0],
 }
 
 # (clave del diccionario de componentes, prefijo de los campos, nombre visible)
@@ -235,7 +237,7 @@ def validar_parametros(params):
         for clave in ("main_chute_diam", "main_cd", "main_deploy_alt"):
             if _num(params, clave) <= 0:
                 raise ValueError(f"El campo '{clave}' del paracaídas principal debe ser mayor que 0.")
-    if params.get("integrator", "DOP853") not in INTEGRADORES:
+    if params.get("integrator", INTEGRADOR_POR_DEFECTO) not in INTEGRADORES:
         raise ValueError(f"Integrador desconocido: {params.get('integrator')!r}.")
 
 
@@ -338,7 +340,7 @@ def ejecutar_simulacion(params, rutas, estado_cb=None, con_mapa=False):
     viento = crear_viento(params)
     vuelo = Vuelo(cohete, crear_atmosfera(params), viento)
 
-    integrador = params.get("integrator", "DOP853")
+    integrador = params.get("integrator", INTEGRADOR_POR_DEFECTO)
     dt = n("sim_time_step")
     estado0 = np.array([0, 0, 0, 0, 0, 0, np.deg2rad(riel.angulo), 0], dtype=float)
 

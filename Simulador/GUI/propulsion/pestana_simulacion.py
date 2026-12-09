@@ -209,14 +209,14 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         campo(marco, "Tiempo máximo (s)", v["sim_max_time"]).grid(row=1, column=0, sticky="ew", padx=(16, 6), pady=4)
         campo(marco, "Paso de tiempo (s)", v["sim_time_step"]).grid(row=1, column=1, sticky="ew", padx=(6, 16), pady=4)
 
-        # El menú muestra "DOP853 · Dormand-Prince 8(5,3)"; el parámetro guarda solo la clave
+        # El menú muestra "RK45 · Dormand-Prince 5(4)"; el parámetro guarda solo la clave
         self.etiquetas = {clave: backend.etiqueta(clave) for clave in backend.INTEGRADORES}
         self.integrador = tk.StringVar(value=self.etiquetas.get(v["integrator"].get(), ""))
         self.integrador.trace_add("write", lambda *_: v["integrator"].set(
             next((clave for clave, texto in self.etiquetas.items() if texto == self.integrador.get()), v["integrator"].get())))
         campo(marco, "Método de integración", self.integrador, opciones=tuple(self.etiquetas.values())).grid(
             row=2, column=0, columnspan=2, sticky="ew", padx=16, pady=4)
-        nota(marco, "En los métodos adaptativos el paso de tiempo es el máximo.").grid(row=3, column=0, columnspan=2, sticky="w", padx=16)
+        nota(marco, "En los métodos de SciPy este valor es el intervalo de la salida.").grid(row=3, column=0, columnspan=2, sticky="w", padx=16)
 
         ctk.CTkLabel(marco, text="Recuperación", font=fuente(12), text_color=Tema.TENUE, anchor="w").grid(
             row=4, column=0, columnspan=2, sticky="w", padx=16, pady=(10, 0))

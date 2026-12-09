@@ -18,7 +18,7 @@ t_apogeo_exp = time[altitude.idxmax()]
 ####################################################
 
 TipoVuelo = 'VueloLibre'
-integrador='DOP853'
+integrador='RK45'
 eficiencias = [100]  # solo existe la carpeta de 100 % (ya no hay factor de eficiencia en vuelo.py)
 datos = {}
 #Extraer los datos de las simulaciones
