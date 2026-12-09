@@ -12,7 +12,7 @@ Mi tesis completa está en el repositorio: [Tesis_UNAM_NataliaMejBau_COMPLETAFIN
 - Da las coordenadas donde cae el cohete y las muestra en un mapa real junto con el sitio de lanzamiento.
 - Calcula las cargas estructurales del ascenso (fuerza axial, cortante y momento flector) y comprueba el pandeo del fuselaje y el flameo de las aletas.
 - Simula la recuperación: vuelo libre, un drogue en el apogeo, o dos etapas (drogue en el apogeo y paracaídas principal a baja altura).
-- Deja elegir el integrador: Euler, RK2, RK4 y Runge-Kutta-Fehlberg, que programé yo, o los de SciPy (RK23, RK45, DOP853, LSODA, BDF).
+- Deja elegir el integrador: Euler, RK2, RK4 y Runge-Kutta-Fehlberg, que programé yo, o los de SciPy (Bogacki-Shampine 3(2), Dormand-Prince 5(4) y 8(5,3), LSODA y BDF).
 - Tiene una interfaz gráfica para cambiar el cohete y las condiciones de lanzamiento sin tocar el código, y scripts para graficar, animar y comparar contra los datos del vuelo real.
 
 ## Cómo se ve
@@ -253,7 +253,7 @@ Los centros de presión y los coeficientes de fuerza normal de la nariz, las ale
 | `RungeKutta4` | Runge-Kutta clásico, orden 4 | fijo |
 | `RKF45` | Runge-Kutta-Fehlberg 4(5) | adaptativo |
 | `RK23` (SciPy) | Bogacki-Shampine 3(2) | adaptativo |
-| `RK45` (SciPy) | Dormand-Prince 5(4) | adaptativo |
+| `RK45` (SciPy) | Dormand-Prince 5(4), que en las tablas y figuras se llama DOPRI5 | adaptativo |
 | `DOP853` (SciPy) | Dormand-Prince de orden 8, con estimadores de orden 5 y 3 | adaptativo |
 | `LSODA` (SciPy) | Adams y BDF con cambio automático | adaptativo |
 | `BDF` (SciPy) | Diferenciación hacia atrás, orden 1 a 5 | adaptativo |
@@ -262,7 +262,7 @@ Los cuatro primeros los programé para la tesis y están en `Paquetes/PaqueteEDO
 
 Ojo con los nombres: el `RK45` de SciPy no es Runge-Kutta-Fehlberg sino Dormand-Prince 5(4). Los dos son pares de orden 4 y 5, pero con coeficientes distintos. El Fehlberg es `RKF45`.
 
-El método por omisión es `RK45`, que en la comparación sobre el vuelo completo resultó el más económico y robusto (la carpeta `articulo_boletin/` tiene ese estudio).
+El método por omisión es Dormand-Prince 5(4) (clave `RK45`), que en la comparación sobre el vuelo completo resultó el más económico y robusto (la carpeta `articulo_boletin/` tiene ese estudio).
 
 En los métodos de paso fijo el paso configurado es el que se usa siempre, y en `RKF45` es el paso inicial y el máximo. En los métodos de SciPy el paso lo decide el control de error, con tolerancia relativa de 1e-6, absoluta de 1e-9 y un paso máximo de 1 s (`Vuelo.rtol`, `Vuelo.atol` y `Vuelo.paso_maximo`); el paso configurado es solo el primer paso, y la trayectoria se guarda con el intervalo de salida usando el interpolante continuo del método. `BDF` es la excepción: su paso se acota además con el paso configurado, porque con paso libre su iteración de Newton puede fallar en las discontinuidades. La integración se detiene al tocar el suelo, o al llegar al tiempo máximo (1000 s por defecto) si no hay impacto antes.
 
@@ -278,15 +278,15 @@ Simula el mismo vuelo con los nueve métodos y los compara con una solución de 
 
 | Método | Apogeo | Diferencia de apogeo con la referencia | Evaluaciones de f | Tiempo de cómputo |
 | --- | --- | --- | --- | --- |
-| Euler | 7083 m | 0.82 m | 8 320 | 3.3 s |
-| RK2 | 7082 m | −0.04 m | 16 638 | 5.5 s |
-| RK4 | 7083 m | 0.09 m | 33 276 | 10.2 s |
-| RKF45 | 7083 m | 0.05 m | 50 352 | 13.0 s |
-| RK23 | 7082 m | −0.02 m | 19 958 | 6.3 s |
-| RK45 | 7083 m | 0.19 m | 9 692 | 3.9 s |
-| DOP853 | 7082 m | −0.01 m | 17 462 | 4.9 s |
-| BDF | 7082 m | −0.15 m | 19 531 | 8.9 s |
-| LSODA | 7083 m | 0.05 m | 14 637 | 5.5 s |
+| Euler | 7083 m | 0.82 m | 8 320 | 1.3 s |
+| RK2 | 7082 m | −0.04 m | 16 638 | 1.9 s |
+| RK4 | 7083 m | 0.09 m | 33 276 | 3.2 s |
+| RKF45 | 7083 m | 0.05 m | 50 352 | 4.7 s |
+| RK23 | 7083 m | 0.00 m | 19 982 | 2.3 s |
+| DOPRI5 | 7083 m | 0.09 m | 9 644 | 1.4 s |
+| DOP853 | 7083 m | 0.05 m | 17 411 | 2.0 s |
+| BDF | 7082 m | −0.55 m | 19 551 | 2.8 s |
+| LSODA | 7083 m | 0.01 m | 14 593 | 1.9 s |
 
 Los tiempos dependen de la máquina; las evaluaciones de f no.
 
@@ -331,7 +331,7 @@ Las propiedades de la fibra de carbono son valores de catálogo: hay que sustitu
 
 El Xitle II voló el 22 de junio de 2024 en Spaceport America. Hay tres registros: la trayectoria GPS del rastreador Featherweight, la altura de la telemetría ASYB y la curva de altura contra tiempo. El cohete bajó sin paracaídas: el último punto GPS lo muestra a 399 m de altura cayendo a 273 m/s.
 
-La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre, RK45):
+La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre, Dormand-Prince 5(4)):
 
 | | Vuelo real | Simulación |
 | --- | --- | --- |
