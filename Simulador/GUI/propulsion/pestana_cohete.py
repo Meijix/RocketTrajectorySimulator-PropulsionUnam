@@ -61,10 +61,11 @@ class PestanaCohete(ctk.CTkFrame):
             row=0, column=0, sticky="e", padx=16, pady=(12, 0))
         self.fig = figura(7, 3)
         self.ax = self.fig.add_subplot(111)
-        self.fig.subplots_adjust(left=0.03, right=0.98, top=0.95, bottom=0.2)
+        self.fig.subplots_adjust(left=0.02, right=0.99, top=0.98, bottom=0.12)
         self.lienzo = colocar_figura(self.fig, marco)
         self.lienzo.get_tk_widget().grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
         self.lienzo.mpl_connect("button_press_event", self._al_tocar)
+        self.lienzo.mpl_connect("resize_event", lambda _: self._dibujar())   # el alto depende de la forma del panel
 
         tarjetas = ctk.CTkFrame(centro, fg_color="transparent")
         tarjetas.grid(row=1, column=0, sticky="ew", pady=(14, 0))
@@ -112,7 +113,7 @@ class PestanaCohete(ctk.CTkFrame):
 
     def _dibujar(self):
         try:
-            dibujar_cohete(self.ax, self.app.numero, self.seleccion, self.estabilidad)
+            dibujar_cohete(self.ax, self.app.numero, self.seleccion, self.estabilidad, self.app.vars["nose_shape"].get())
         except (TypeError, ValueError):
             return   # hay un campo a medio escribir: se conserva el dibujo anterior
         self.lienzo.draw_idle()
