@@ -332,16 +332,41 @@ class Vuelo:
         self.tiempo_despliegue_main = t
         self.apertura_main = self._registrar_apertura(self.vehiculo.parachute_main, t, estado)
 
-    def _integrar_scipy(self, estado, t_max, dt, integrador):
+    # Control del paso de los integradores de SciPy. El paso lo decide el control de error de
+    # solve_ivp con estas tolerancias; paso_maximo es solo una cota amplia. Son los valores que
+    # salieron mejor al comparar los integradores sobre el vuelo completo (articulo_boletin/rigidez.py):
+    # con Dormand-Prince 5(4) dan un error de posicion de unos 0.2 m con unas 6400 evaluaciones.
+    rtol = 1e-6          # tolerancia relativa
+    atol = 1e-9          # tolerancia absoluta
+    paso_maximo = 1.0    # cota del paso [s]
+    # BDF no es robusto con el paso libre: en las discontinuidades (salida del riel, rafagas) su
+    # iteracion de Newton puede fallar. Para estos metodos el paso se acota ademas con dt.
+    metodos_con_paso_acotado = ('BDF',)
+
+    def _integrar_scipy(self, estado, t_max, dt, dt_out, integrador):
         """Integra con solve_ivp por fases: ascenso hasta el apogeo, descenso con el drogue
         hasta la altura del paracaidas principal y descenso final hasta el impacto.
 
+        El paso lo fija el control de error (self.rtol, self.atol), con la cota self.paso_maximo
+        (en los metodos de self.metodos_con_paso_acotado la cota es dt).
+        dt      primer paso de cada fase. Hace falta que sea pequeno: en t = 0 el cohete esta
+                quieto en el riel, las derivadas valen cero y un metodo sin esta guia puede
+                dar un paso enorme y saltarse el encendido del motor.
+        dt_out  intervalo entre los puntos que se guardan. Se obtienen con el interpolante
+                continuo del metodo (salida densa), sin acortar el paso. Ademas se guarda el
+                instante exacto de cada evento (apogeo, apertura del principal, impacto).
+
         Los paracaidas se abren entre fases, de modo que si afectan a la trayectoria.
-        La integracion termina en el impacto (o en t_max si no lo hay).
+        La integracion termina en el impacto (o en t_max si no lo hay). El numero de pasos
+        del integrador queda en self.pasos.
         """
-        tiempos = np.array([0.0])
-        sim = np.array([estado], dtype=float)
+        tiempos = [0.0]
+        sim = [np.array(estado, dtype=float)]
         t0, y0 = 0.0, np.array(estado, dtype=float)
+        eps = 1e-9 * max(dt_out, 1.0)         # tolerancia para comparar tiempos
+        n_out = 1                             # el siguiente tiempo de salida es n_out*dt_out
+        self.pasos = 0
+        cota = min(dt, self.paso_maximo) if integrador in self.metodos_con_paso_acotado else self.paso_maximo
 
         def evento(funcion):
             g = lambda t, y: funcion(t, y)
@@ -358,16 +383,29 @@ class Vuelo:
                 fase.append(("main", evento(lambda t, y: y[2] - altura)))
             fase.append(("impacto", evento(self._evento_impacto)))
 
-            paso = min(dt, t_max - t0)
+            primer_paso = min(dt, cota, t_max - t0)
             solucion = solve_ivp(self.fun_derivs, (t0, t_max), y0, method=integrador,
-                                 events=[g for _, g in fase], first_step=paso, max_step=dt)
+                                 events=[g for _, g in fase], first_step=primer_paso,
+                                 max_step=cota, rtol=self.rtol, atol=self.atol,
+                                 dense_output=True)
             if solucion.status == -1:
                 raise RuntimeError(f"solve_ivp ({integrador}) fallo: {solucion.message}")
+            self.pasos += len(solucion.t) - 1
+            t_fin = solucion.t[-1]
 
-            # El primer punto de cada fase repite el ultimo de la anterior
-            tiempos = np.concatenate((tiempos, solucion.t[1:]))
-            sim = np.concatenate((sim, solucion.y.T[1:]))
-            t0, y0 = solucion.t[-1], solucion.y[:, -1]
+            # Puntos de salida de esta fase: los multiplos de dt_out anteriores a su final...
+            ultimo = int(np.ceil((t_fin - eps) / dt_out)) - 1
+            if ultimo >= n_out:
+                t_salida = dt_out * np.arange(n_out, ultimo + 1)
+                tiempos.extend(t_salida.tolist())
+                sim.extend(solucion.sol(t_salida).T)
+                n_out = ultimo + 1
+            # ... y el final de la fase (un evento, o t_max)
+            tiempos.append(float(t_fin))
+            sim.append(solucion.y[:, -1])
+            if abs(t_fin - n_out * dt_out) < eps:
+                n_out += 1
+            t0, y0 = t_fin, solucion.y[:, -1]
 
             ocurridos = [nombre for (nombre, _), ts in zip(fase, solucion.t_events) if len(ts) > 0]
             if "impacto" in ocurridos:
@@ -381,7 +419,7 @@ class Vuelo:
                 continue
             break   # se alcanzo t_max sin eventos
 
-        return tiempos.tolist(), sim.tolist()
+        return tiempos, [np.asarray(y, dtype=float).tolist() for y in sim]
 
     def _integrar_propio(self, estado, t_max, dt, dt_out, integrador):
         """Integra con los metodos propios: Euler, RungeKutta2, RungeKutta4 (paso fijo) y RKF45 (adaptativo).
@@ -452,6 +490,16 @@ class Vuelo:
         return tiempos, sim
 
     def simular_vuelo(self, estado, t_max, dt, dt_out, integrador):
+        """Simula el vuelo desde `estado` hasta el impacto (o hasta t_max).
+
+        dt_out es el intervalo entre los puntos que se guardan. El significado de dt depende
+        del integrador:
+          - metodos propios (Euler, RungeKutta2, RungeKutta4, RKF45): es el paso de integracion
+            (en RKF45, el paso inicial y el maximo);
+          - metodos de SciPy (RK45, RK23, DOP853, LSODA, BDF): es solo el primer paso; despues
+            el paso lo decide el control de error (self.rtol, self.atol, self.paso_maximo).
+            En BDF, que no es robusto con el paso libre, dt es ademas el paso maximo.
+        """
         # Listas de integradores
         propios_integ = ['Euler', 'RungeKutta2', 'RungeKutta4', 'RKF45']
         python_integ = ['RK45', 'RK23', 'DOP853', 'LSODA', 'BDF']
@@ -477,8 +525,7 @@ class Vuelo:
             tiempos, sim = self._integrar_propio(estado, t_max, dt, dt_out, integrador)
         elif integrador in python_integ:
             print(f"Integrador Python detectado: {integrador}")
-            tiempos, sim = self._integrar_scipy(estado, t_max, dt, integrador)
-            self.pasos = len(tiempos) - 1
+            tiempos, sim = self._integrar_scipy(estado, t_max, dt, dt_out, integrador)
         else:
             raise ValueError(f"Integrador '{integrador}' no reconocido")
 
