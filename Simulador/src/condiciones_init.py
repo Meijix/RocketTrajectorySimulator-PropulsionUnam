@@ -57,7 +57,8 @@ dt_out = dt  # intervalo de guardado; debe ser multiplo de dt (si es menor, limi
 integrador_actual = 'RungeKutta4'
 #integrador_actual = 'Euler'
 #integrador_actual = 'DOP853'
-# Dormand-Prince 5(4): el mas economico y robusto en el vuelo completo (ver articulo_boletin/rigidez.py)
+# Dormand-Prince 5(4): el mas barato con precision suficiente en el vuelo completo; para comparar
+# contra el vuelo real conviene LSODA (ver la tabla del README y articulo_boletin/rigidez.py)
 integrador_actual = 'RK45'   # clave de SciPy para Dormand-Prince 5(4), no Runge-Kutta-Fehlberg
 #integrador_actual = 'LSODA'
 #integrador_actual = 'BDF'

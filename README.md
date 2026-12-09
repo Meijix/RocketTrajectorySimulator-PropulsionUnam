@@ -262,7 +262,17 @@ Los cuatro primeros los programé para la tesis y están en `Paquetes/PaqueteEDO
 
 Ojo con los nombres: el `RK45` de SciPy no es Runge-Kutta-Fehlberg sino Dormand-Prince 5(4). Los dos son pares de orden 4 y 5, pero con coeficientes distintos. El Fehlberg es `RKF45`.
 
-El método por omisión es Dormand-Prince 5(4) (clave `RK45`), que en la comparación sobre el vuelo completo resultó el más económico y robusto (la carpeta `articulo_boletin/` tiene ese estudio).
+El método por omisión es Dormand-Prince 5(4) (DOPRI5, clave `RK45`): en el vuelo completo es el más barato con una precisión que sobra. El modelo no es rígido (el autovalor más grande del jacobiano es de unos 8.5 s⁻¹), así que un método explícito basta. Ningún método es el mejor en todo; cuál conviene depende del uso. Los datos son del estudio de `articulo_boletin/`: el vuelo con tolerancia relativa de 1e-6 contra una referencia con DOP853 a 1e-10, y una tabla de decisión sobre tres problemas de referencia.
+
+| Método | Cuándo usarlo | Por qué |
+| --- | --- | --- |
+| DOPRI5 (`RK45`) | Uso diario, la interfaz | 0.21 m de error con 6 409 evaluaciones; el más barato con esa precisión |
+| LSODA | Comparar contra el vuelo real, estudios de sensibilidad | 0.003 m con 9 212 evaluaciones: la mejor relación entre trabajo y precisión en el vuelo. Su error no baja de forma pareja con la tolerancia y da 90 % de sus pasos con BDF aunque el problema no es rígido |
+| DOP853 | Soluciones de referencia, problemas suaves que piden mucha precisión | Primero en la tabla de decisión; en el vuelo cuesta 1.6 veces lo que DOPRI5 por casi el mismo error |
+| RK4, paso fijo de 0.01 s | Enseñar, corridas idénticas entre sí | 0.14 m, pero con cinco veces más evaluaciones; con pasos de 0.02 a 0.05 s el error sube a 2 o 3 m |
+| RKF45 | Enseñar el control de paso | Está programado a mano; es el más caro de los adaptativos |
+| BDF | No se recomienda | Con tolerancia 1e-4 se equivoca por kilómetros y con 1e-8 no termina |
+| Euler | Solo para enseñar | 7 m de error con paso de 0.01 s |
 
 En los métodos de paso fijo el paso configurado es el que se usa siempre, y en `RKF45` es el paso inicial y el máximo. En los métodos de SciPy el paso lo decide el control de error, con tolerancia relativa de 1e-6, absoluta de 1e-9 y un paso máximo de 1 s (`Vuelo.rtol`, `Vuelo.atol` y `Vuelo.paso_maximo`); el paso configurado es solo el primer paso, y la trayectoria se guarda con el intervalo de salida usando el interpolante continuo del método. `BDF` es la excepción: su paso se acota además con el paso configurado, porque con paso libre su iteración de Newton puede fallar en las discontinuidades. La integración se detiene al tocar el suelo, o al llegar al tiempo máximo (1000 s por defecto) si no hay impacto antes.
 
