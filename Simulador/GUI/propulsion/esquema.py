@@ -14,10 +14,10 @@ def dibujar_cohete(ax, valor, seleccion, estabilidad):
     clave del componente, para saber cuál se tocó.
     """
     ax.clear()
-    oscuro, claro = "#2E2E2E", "#F2F2F2"
+    oscuro, claro = Tema.PIEZA_OSCURA, Tema.PIEZA_CLARA   # el cohete real: frente negro y cola blanca
 
     def parche(clave, puntos, base, orden=2, borde="#8A8A8A", **estilo):
-        relleno = Tema.AMARILLO if clave == seleccion else base
+        relleno = Tema.ACENTO if clave == seleccion else base
         ax.add_patch(patches.Polygon(puntos, closed=True, facecolor=relleno, edgecolor=borde, linewidth=0.8,
                                      zorder=orden, gid=clave, **estilo))
 
@@ -55,11 +55,11 @@ def dibujar_cohete(ax, valor, seleccion, estabilidad):
         total = max(total, z + max(raiz, retraso + punta))
 
     # Piezas internas y propelentes: una banda al centro, para que el tubo siga siendo visible
-    internas = [("avionics", "avionics_len", "#1D2B55", Tema.AZUL), ("cu", "cu_len", "#1D2B55", Tema.AZUL),
-                ("drogue", "drogue_len", "#1D2B55", Tema.AZUL), ("main", "main_len", "#1D2B55", Tema.AZUL),
-                ("oxidante", "oxidante_len", "#55201B", Tema.ROJO), ("grano", "grano_length", "#55201B", Tema.ROJO)]
+    internas = [("avionics", "avionics_len", Tema.AZUL_SUAVE, Tema.AZUL), ("cu", "cu_len", Tema.AZUL_SUAVE, Tema.AZUL),
+                ("drogue", "drogue_len", Tema.AZUL_SUAVE, Tema.AZUL), ("main", "main_len", Tema.AZUL_SUAVE, Tema.AZUL),
+                ("oxidante", "oxidante_len", Tema.ROJO_SUAVE, Tema.ROJO), ("grano", "grano_length", Tema.ROJO_SUAVE, Tema.ROJO)]
     if valor("motor_mass_inert") > 0:
-        internas.append(("motor", "motor_len", "#1D2B55", Tema.AZUL))
+        internas.append(("motor", "motor_len", Tema.AZUL_SUAVE, Tema.AZUL))
     for clave, largo, relleno, borde in internas:
         parche(clave, rectangulo(valor(f"{clave}_pos_z"), valor(largo), 0.028), relleno, orden=3, borde=borde)
 

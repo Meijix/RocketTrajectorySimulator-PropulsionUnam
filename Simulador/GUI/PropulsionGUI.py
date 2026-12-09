@@ -3,7 +3,7 @@
     python -m Simulador.GUI.PropulsionGUI
 
 Tiene las mismas funciones que ModernGUI.py y usa el mismo backend (backend.py y mapa.py),
-con otra presentación: fondo negro, texto blanco, amarillo para la acción principal y
+con otra presentación: la de los documentos del equipo, en modo oscuro o claro, y
 controles que responden al momento (el esquema, el CG y el margen cambian al escribir).
 
 Este archivo solo abre la ventana. El código está en la carpeta `propulsion/`, un módulo

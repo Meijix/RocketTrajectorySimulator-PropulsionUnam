@@ -30,8 +30,9 @@ class PestanaMapa(ctk.CTkFrame):
         capas = ctk.CTkFrame(marco, fg_color="transparent")
         capas.grid(row=0, column=0, sticky="e", padx=16, pady=(12, 4))
         self.interruptores = {}
-        for clave, texto, color in (("simulada", "Simulada", Tema.AMARILLO), ("real", "Vuelo real (GPS)", Tema.ROJO)):
+        for clave, texto, color in (("simulada", "Simulada", Tema.ACENTO), ("real", "Vuelo real (GPS)", Tema.ROJO)):
             s = ctk.CTkSwitch(capas, text=texto, font=fuente(12), text_color=Tema.TEXTO, progress_color=color,
+                              fg_color=Tema.BORDE_CAMPO, button_color=Tema.TEXTO, button_hover_color=Tema.TEXTO_2,
                               command=self._aplicar_capas)
             s.select()
             s.pack(side="left", padx=8)
@@ -50,10 +51,10 @@ class PestanaMapa(ctk.CTkFrame):
         for i, tarjeta in enumerate((self.lanzamiento, self.impacto, self.real)):
             tarjeta.valor.configure(font=fuente(15, mono=True))
             tarjeta.detalle.configure(wraplength=290, justify="left")
-            tarjeta.grid(row=i, column=0, sticky="ew", pady=(0, 8))
+            tarjeta.grid(row=i, column=0, sticky="ew", pady=(0, 14))
         self.copiar = boton(lado, "Copiar coordenadas de impacto", self.copiar_coordenadas, state="disabled")
         self.copiar.grid(row=3, column=0, sticky="ew", pady=(0, 8))
-        self.abrir = boton(lado, "Abrir mapa interactivo", self.abrir_en_navegador, state="disabled", border_color=Tema.TEXTO)
+        self.abrir = boton(lado, "Abrir mapa interactivo", self.abrir_en_navegador, state="disabled")
         self.abrir.grid(row=4, column=0, sticky="ew")
         nota(lado, "El fondo del mapa necesita conexión a internet. Sin ella la trayectoria se dibuja sobre un fondo liso.",
              wraplength=290).grid(row=5, column=0, sticky="w", pady=8)
@@ -125,11 +126,11 @@ class PestanaMapa(ctk.CTkFrame):
         if fondo:
             ax.imshow(fondo["imagen"], extent=fondo["extent"], interpolation="bilinear")
         else:
-            ax.set_facecolor("#1C1C1C")
+            ax.set_facecolor(Tema.CAMPO)
 
-        simulada = ax.plot(*pixeles(df["latitud"], df["longitud"]), color="#1F4FD8" if fondo else Tema.AMARILLO, linewidth=2.5, label="Trayectoria simulada")
+        simulada = ax.plot(*pixeles(df["latitud"], df["longitud"]), color="#1F4FD8" if fondo else Tema.ACENTO, linewidth=2.5, label="Trayectoria simulada")
         simulada += ax.plot(*pixeles(r["lat_apogeo"], r["lon_apogeo"]), marker="o", color="#E6A700", markersize=10, label=f"Apogeo ({r['apogeo']:.0f} m)", **marca)
-        simulada += ax.plot(*pixeles(r["lat_impacto"], r["lon_impacto"]), marker="X", color="#1F4FD8" if fondo else Tema.AMARILLO, markersize=13, label=final, **marca)
+        simulada += ax.plot(*pixeles(r["lat_impacto"], r["lon_impacto"]), marker="X", color="#1F4FD8" if fondo else Tema.ACENTO, markersize=13, label=final, **marca)
         reales = []
         if real:
             gps = np.array(real["trayectoria"])

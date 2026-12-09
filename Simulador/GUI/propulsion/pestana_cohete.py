@@ -3,8 +3,8 @@ import customtkinter as ctk
 
 from .componentes import AVISO_POSICION, COMPONENTES, GRUPOS
 from .esquema import dibujar_cohete
-from .tema import Tema, a_numero, estado_margen, fuente
-from .widgets import Tarjeta, boton, campo, colocar_figura, deslizador, figura, nota, panel, titulo
+from .tema import Tema, a_numero, estado_margen, fuente, tono
+from .widgets import ESQUINA, Tarjeta, boton, campo, colocar_figura, deslizador, figura, nota, panel, titulo
 
 
 class PestanaCohete(ctk.CTkFrame):
@@ -20,29 +20,29 @@ class PestanaCohete(ctk.CTkFrame):
 
         self._crear_lista()
         self._crear_esquema()
-        self.inspector = ctk.CTkScrollableFrame(self, fg_color=Tema.PANEL, border_color=Tema.BORDE, border_width=1,
-                                                corner_radius=16, width=280)
+        self.inspector = ctk.CTkScrollableFrame(self, fg_color=Tema.PANEL, border_width=0, corner_radius=6, width=280,
+                                                scrollbar_button_color=Tema.BORDE, scrollbar_button_hover_color=Tema.BORDE_CAMPO)
         self.inspector.grid(row=0, column=2, sticky="nsew", padx=(8, 0))
         self.inspector.grid_columnconfigure(0, weight=1)
         self.seleccionar(self.seleccion)
 
     def _crear_lista(self):
-        lista = ctk.CTkScrollableFrame(self, fg_color=Tema.PANEL, border_color=Tema.BORDE, border_width=1,
-                                       corner_radius=16, width=250)
+        lista = ctk.CTkScrollableFrame(self, fg_color=Tema.PANEL, border_width=0, corner_radius=6, width=250,
+                                       scrollbar_button_color=Tema.BORDE, scrollbar_button_hover_color=Tema.BORDE_CAMPO)
         lista.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         lista.grid_columnconfigure(0, weight=1)
         titulo(lista, "Componentes").grid(row=0, column=0, sticky="w", padx=8, pady=(6, 2))
         self.botones = {}
         fila = 1
         for grupo, color in GRUPOS.items():
-            ctk.CTkLabel(lista, text=f"●  {grupo.upper()}", font=fuente(11), text_color=color, anchor="w").grid(
-                row=fila, column=0, sticky="w", padx=10, pady=(10, 2))
+            ctk.CTkLabel(lista, text=grupo.upper(), font=fuente(10, titulo=True), text_color=tono(color), anchor="w").grid(
+                row=fila, column=0, sticky="w", padx=10, pady=(12, 2))
             fila += 1
             for comp in (c for c in COMPONENTES if c.grupo == grupo):
-                b = ctk.CTkButton(lista, text=comp.nombre, anchor="w", corner_radius=18, height=36, border_width=1,
+                b = ctk.CTkButton(lista, text=comp.nombre, anchor="w", corner_radius=ESQUINA, height=30, border_width=0,
                                   font=fuente(13), text_color=Tema.TEXTO, hover_color=Tema.BORDE,
                                   command=lambda c=comp.clave: self.seleccionar(c))
-                b.grid(row=fila, column=0, sticky="ew", padx=4, pady=2)
+                b.grid(row=fila, column=0, sticky="ew", padx=4, pady=1)
                 self.botones[comp.clave] = b
                 fila += 1
 
@@ -67,13 +67,13 @@ class PestanaCohete(ctk.CTkFrame):
         self.lienzo.mpl_connect("button_press_event", self._al_tocar)
 
         tarjetas = ctk.CTkFrame(centro, fg_color="transparent")
-        tarjetas.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        tarjetas.grid(row=1, column=0, sticky="ew", pady=(14, 0))
         self.tarjetas = {}
         for i, (clave, nombre) in enumerate((("masa", "Masa al despegue"), ("cg", "Centro de gravedad"),
                                              ("cp", "Centro de presión"), ("margen", "Margen estático"))):
             tarjetas.grid_columnconfigure(i, weight=1, uniform="tarjeta")
             self.tarjetas[clave] = Tarjeta(tarjetas, nombre)
-            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
+            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 16, 0))
 
     def _al_tocar(self, evento):
         """Elige la pieza que está bajo el clic; si hay varias, la que se dibuja encima."""
@@ -88,16 +88,16 @@ class PestanaCohete(ctk.CTkFrame):
         for nombre, b in self.botones.items():
             elegido = nombre == clave
             b.configure(fg_color=Tema.SELECCION if elegido else "transparent",
-                        border_color=Tema.AMARILLO if elegido else Tema.PANEL)
+                        font=fuente(13, negrita=elegido))
         self._llenar_inspector(next(c for c in COMPONENTES if c.clave == clave))
         self._dibujar()
 
     def _llenar_inspector(self, comp):
         for hijo in self.inspector.winfo_children():
             hijo.destroy()
-        ctk.CTkLabel(self.inspector, text=comp.grupo.upper(), font=fuente(11), text_color=GRUPOS[comp.grupo],
+        ctk.CTkLabel(self.inspector, text=comp.grupo.upper(), font=fuente(10, titulo=True), text_color=tono(GRUPOS[comp.grupo]),
                      anchor="w").grid(row=0, column=0, sticky="w", padx=8, pady=(6, 0))
-        titulo(self.inspector, comp.nombre, 19).grid(row=1, column=0, sticky="w", padx=8, pady=(0, 6))
+        titulo(self.inspector, comp.nombre, 17).grid(row=1, column=0, sticky="w", padx=8, pady=(0, 6))
         fila = 2
         for c in comp.campos:
             variable = self.app.vars[c.param]
@@ -125,7 +125,7 @@ class PestanaCohete(ctk.CTkFrame):
         for comp in COMPONENTES:
             masa = masas.get(comp.nombre, a_numero(self.app.vars[comp.campos[0].param].get()))
             texto = f"{masa:.2f} kg" if isinstance(masa, float) else "--"
-            self.botones[comp.clave].configure(text=f"{comp.nombre}   ·   {texto}")
+            self.botones[comp.clave].configure(text=f"{comp.nombre}  ·  {texto}")
         if not estabilidad:
             for tarjeta in self.tarjetas.values():
                 tarjeta.fijar("--")

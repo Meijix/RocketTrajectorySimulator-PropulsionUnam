@@ -2,11 +2,10 @@
 import tkinter as tk
 
 import customtkinter as ctk
-from matplotlib.backends.backend_tkagg import NavigationToolbar2Tk
 
 from .graficas import SERIES, CapaMovil, Cursor, dibujar_serie
 from .tema import Tema, fuente
-from .widgets import campo, colocar_figura, figura, nota, panel
+from .widgets import barra_herramientas, campo, colocar_figura, figura, nota, panel
 
 
 class VentanaGrafica(ctk.CTkToplevel):
@@ -42,7 +41,7 @@ class VentanaGrafica(ctk.CTkToplevel):
         self.ax = self.fig.add_subplot(111)
         self.lienzo = colocar_figura(self.fig, marco)
         self.lienzo.get_tk_widget().grid(row=0, column=0, sticky="nsew", padx=10, pady=(10, 0))
-        self.barra = NavigationToolbar2Tk(self.lienzo, marco, pack_toolbar=False)
+        self.barra = barra_herramientas(self.lienzo, marco)
         self.barra.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         nota(self, "Pasa el cursor sobre la curva para leer el valor. La barra sirve para acercar, desplazar y "
                    "guardar la imagen.").grid(row=2, column=0, sticky="w", padx=18, pady=(0, 10))

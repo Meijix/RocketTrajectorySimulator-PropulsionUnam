@@ -21,6 +21,9 @@ DATOS = [
     "Archivos/CurvasEmpuje/MegaPunisherFatMasadot.csv",
     "Archivos/DatosVuelo/condiciones_2024-06-22.json",
     "Archivos/DatosVuelo/FTW.csv",
+    "Simulador/GUI/propulsion/recursos/logo.png",
+    "Simulador/GUI/propulsion/recursos/logo_negro.png",
+    "Simulador/GUI/propulsion/recursos/icono.png",
 ]
 datas = [(os.path.join(RAIZ, ruta), os.path.dirname(ruta)) for ruta in DATOS]
 datas += collect_data_files("customtkinter")   # temas y fuentes de customtkinter

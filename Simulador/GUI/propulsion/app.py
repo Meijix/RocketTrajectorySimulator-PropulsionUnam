@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
+from PIL import Image, ImageTk
 
 from Simulador.GUI import backend
 from .componentes import COMPONENTES
@@ -20,8 +21,8 @@ from .pestana_mapa import PestanaMapa
 from .pestana_resultados import PestanaResultados
 from .pestana_simulacion import PestanaSimulacion
 from .pestana_tablas import TABLAS, PestanaTablas
-from .tema import Tema, a_numero, a_texto, elegir_familias, fuente
-from .widgets import Selector, boton
+from .tema import RECURSOS, Tema, a_numero, a_texto, aplicar, elegir_familias, fuente, guardar_modo, modo_guardado
+from .widgets import Pestanas, boton, linea
 
 
 class App(ctk.CTk):
@@ -32,12 +33,12 @@ class App(ctk.CTk):
 
     def __init__(self):
         super().__init__()
-        ctk.set_appearance_mode("Dark")
+        aplicar(modo_guardado())
         elegir_familias()
         self.title("Simulador de vuelo · Propulsión UNAM")
         self.geometry("1400x900")
         self.minsize(1240, 720)
-        self.configure(fg_color=Tema.FONDO)
+        self._poner_icono()
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
@@ -46,62 +47,98 @@ class App(ctk.CTk):
         self.rutas = {clave: ruta if os.path.isfile(ruta) else None for clave, ruta in backend.RUTAS_XITLE.items()}
         self.hilos = ThreadPoolExecutor(max_workers=1)   # descargas del mapa del sitio
         self.proceso = self.tarea = None                 # simulación en curso
+        self.resultado = None                            # (df, resumen) de la última simulación
         self.inicio = 0.0
         self._pendiente = None
 
+        self._construir("Cohete")
+        for variable in self.vars.values():
+            variable.trace_add("write", lambda *_: self.al_cambiar())
+        self.protocol("WM_DELETE_WINDOW", self.cerrar)
+
+    # ------------------------------------------------------------ Estructura
+    def _construir(self, pestana):
+        """Crea el encabezado, las pestañas y la barra inferior con los colores del modo en uso.
+
+        Los parámetros viven en self.vars y no en los controles, así que reconstruir todo no
+        pierde nada de lo escrito.
+        """
+        self.configure(fg_color=Tema.FONDO)
         self._crear_encabezado()
         self.contenido = ctk.CTkFrame(self, fg_color="transparent")
-        self.contenido.grid(row=1, column=0, sticky="nsew", padx=20, pady=(4, 12))
+        self.contenido.grid(row=1, column=0, sticky="nsew", padx=24, pady=(14, 14))
         self.contenido.grid_columnconfigure(0, weight=1)
         self.contenido.grid_rowconfigure(0, weight=1)
         self.pestanas = {nombre: clase(self.contenido, self) for nombre, clase in self.PESTANAS}
         self._crear_barra()
 
-        for variable in self.vars.values():
-            variable.trace_add("write", lambda *_: self.al_cambiar())
-        self.navegacion.elegir("Cohete")
+        self.navegacion.elegir(pestana)
         self.pestanas["Simulación"].sincronizar()
+        if self.resultado is not None:
+            self._mostrar_resultado(*self.resultado)
+        if self.tarea is not None and not self.tarea.done():
+            self.boton_simular.configure(state="disabled")
+            self.progreso.configure(mode="indeterminate")
+            self.progreso.start()
         self.refrescar()
-        self.protocol("WM_DELETE_WINDOW", self.cerrar)
 
-    # ------------------------------------------------------------ Estructura
+    def cambiar_modo(self):
+        """Pasa de modo oscuro a claro o al revés, y reconstruye la ventana con los colores nuevos."""
+        modo = "claro" if Tema.modo == "oscuro" else "oscuro"
+        guardar_modo(modo)
+        pestana = self.navegacion.valor
+        seleccion = self.pestanas["Cohete"].seleccion
+        if self._pendiente is not None:
+            self.after_cancel(self._pendiente)
+            self._pendiente = None
+        self.pestanas["Resultados"].detener()
+        for parte in (self.encabezado, self.contenido, self.barra):
+            parte.destroy()
+        aplicar(modo)
+        self._construir(pestana)
+        self.pestanas["Cohete"].seleccionar(seleccion)
+
     def _crear_encabezado(self):
-        cabeza = ctk.CTkFrame(self, fg_color="transparent")
-        cabeza.grid(row=0, column=0, sticky="ew", padx=20, pady=(12, 4))
-        cabeza.grid_columnconfigure(1, weight=1)
-        nombre = ctk.CTkFrame(cabeza, fg_color="transparent")
-        nombre.grid(row=0, column=0, sticky="w", padx=(0, 20))
-        ctk.CTkLabel(nombre, text="Simulador de vuelo", font=fuente(20, negrita=True), text_color=Tema.TEXTO, anchor="w").pack(anchor="w")
-        ctk.CTkLabel(nombre, text="Propulsión UNAM", font=fuente(12), text_color=Tema.TENUE, anchor="w").pack(anchor="w")
-        self.navegacion = Selector(cabeza, [(n, n) for n, _ in self.PESTANAS], self.mostrar_pestana, ancho=96)
-        self.navegacion.grid(row=0, column=1, sticky="w")
-        self._dibujar_trama(cabeza).grid(row=0, column=2, sticky="e")
+        self.encabezado = cabeza = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
+        cabeza.grid(row=0, column=0, sticky="ew")
+        cabeza.grid_columnconfigure(2, weight=1)
+        logo = Image.open(os.path.join(RECURSOS, Tema.LOGO))
+        alto = 30
+        self.logo = ctk.CTkImage(light_image=logo, dark_image=logo, size=(round(logo.width * alto / logo.height), alto))
+        ctk.CTkLabel(cabeza, image=self.logo, text="").grid(row=0, column=0, sticky="w", padx=(24, 14), pady=(14, 0))
+        ctk.CTkFrame(cabeza, width=1, height=26, corner_radius=0, fg_color=Tema.BORDE_CAMPO).grid(row=0, column=1, sticky="w", pady=(14, 0))
+        ctk.CTkLabel(cabeza, text="Simulador de vuelo", font=fuente(13), text_color=Tema.TENUE, anchor="w").grid(
+            row=0, column=2, sticky="w", padx=14, pady=(14, 0))
+        self.boton_modo = boton(cabeza, "Modo claro" if Tema.modo == "oscuro" else "Modo oscuro", self.cambiar_modo,
+                                width=120, height=30, font=fuente(12))
+        self.boton_modo.grid(row=0, column=3, sticky="e", padx=24, pady=(14, 0))
+        self.navegacion = Pestanas(cabeza, [n for n, _ in self.PESTANAS], self.mostrar_pestana)
+        self.navegacion.grid(row=1, column=0, columnspan=4, sticky="w", padx=24, pady=(10, 0))
+        linea(cabeza).grid(row=2, column=0, columnspan=4, sticky="ew")
 
-    def _dibujar_trama(self, master):
-        """Trama de puntos que se desvanece, como la de las presentaciones del equipo."""
-        ancho, alto, paso = 130, 52, 13
-        lienzo = tk.Canvas(master, width=ancho, height=alto, bg=Tema.FONDO, highlightthickness=0)
-        for columna in range(ancho // paso):
-            for fila in range(alto // paso):
-                brillo = int(22 + 70 * (columna / (ancho // paso)) * (1 - fila / (alto // paso + 1)))
-                x, y = columna * paso + 6, fila * paso + 6
-                lienzo.create_oval(x - 2.5, y - 2.5, x + 2.5, y + 2.5, fill=f"#{brillo:02x}{brillo:02x}{brillo:02x}", outline="")
-        return lienzo
+    def _poner_icono(self):
+        """Icono de la ventana: la P con el cohete del logo del equipo."""
+        try:
+            self._icono = ImageTk.PhotoImage(Image.open(os.path.join(RECURSOS, "icono.png")))
+            self.iconphoto(True, self._icono)
+        except (OSError, tk.TclError):
+            pass
 
     def _crear_barra(self):
-        barra = ctk.CTkFrame(self, fg_color=Tema.BARRA, corner_radius=0, border_width=0)
+        self.barra = barra = ctk.CTkFrame(self, fg_color=Tema.BARRA, corner_radius=0, border_width=0)
         barra.grid(row=2, column=0, sticky="ew")
         barra.grid_columnconfigure(3, weight=1)
-        self.boton_simular = boton(barra, "▶  Ejecutar Simulación", self.simular, principal=True, height=44, width=210)
-        self.boton_simular.grid(row=0, column=0, padx=(20, 8), pady=12)
-        boton(barra, "Guardar Datos", self.guardar_configuracion).grid(row=0, column=1, padx=4)
-        boton(barra, "Cargar Datos", self.cargar_configuracion).grid(row=0, column=2, padx=4)
+        linea(barra).grid(row=0, column=0, columnspan=4, sticky="ew")
+        self.boton_simular = boton(barra, "Ejecutar simulación", self.simular, principal=True, height=40, width=200)
+        self.boton_simular.grid(row=1, column=0, padx=(24, 8), pady=12)
+        boton(barra, "Guardar datos", self.guardar_configuracion).grid(row=1, column=1, padx=4)
+        boton(barra, "Cargar datos", self.cargar_configuracion).grid(row=1, column=2, padx=4)
         estado = ctk.CTkFrame(barra, fg_color="transparent")
-        estado.grid(row=0, column=3, sticky="ew", padx=20)
+        estado.grid(row=1, column=3, sticky="ew", padx=24)
         estado.grid_columnconfigure(0, weight=1)
-        self.progreso = ctk.CTkProgressBar(estado, height=6, progress_color=Tema.AMARILLO, fg_color=Tema.BORDE)
-        self.progreso.set(0)
-        self.progreso.grid(row=0, column=0, sticky="ew", pady=(0, 4))
+        self.progreso = ctk.CTkProgressBar(estado, height=3, corner_radius=0, progress_color=Tema.ACENTO, fg_color=Tema.BORDE)
+        self.progreso.set(1 if self.resultado is not None else 0)
+        self.progreso.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         self.estado = ctk.CTkLabel(estado, text="Listo", font=fuente(12), text_color=Tema.TENUE, anchor="w")
         self.estado.grid(row=1, column=0, sticky="ew")
 
@@ -112,8 +149,8 @@ class App(ctk.CTk):
             else:
                 pestana.grid_forget()
 
-    def avisar(self, mensaje, color=Tema.TENUE):
-        self.estado.configure(text=mensaje, text_color=color)
+    def avisar(self, mensaje, color=None):
+        self.estado.configure(text=mensaje, text_color=color or Tema.TENUE)
 
     # ------------------------------------------------------------ Parámetros
     def parametros(self):
@@ -167,6 +204,7 @@ class App(ctk.CTk):
             return messagebox.showerror("Error de validación", str(error))
 
         self.boton_simular.configure(state="disabled")
+        self.resultado = None
         self.pestanas["Resultados"].limpiar("Simulando el vuelo...")
         self.pestanas["Mapa"].limpiar()
         self.pestanas["Cargas"].limpiar("Simulando el vuelo...")
@@ -198,11 +236,15 @@ class App(ctk.CTk):
             messagebox.showerror("Error de simulación", f"Ocurrió un error en el simulador:\n\n{error}")
             return
         self.progreso.set(1)
+        self.resultado = (df, resumen)
+        self._mostrar_resultado(df, resumen)
+        self.avisar(f"Simulación completada con {backend.etiqueta(resumen['integrador'])}: "
+                    f"apogeo {resumen['apogeo']:.0f} m en t = {resumen['t_apogeo']:.1f} s", Tema.TEXTO_2)
+
+    def _mostrar_resultado(self, df, resumen):
         self.pestanas["Resultados"].mostrar(df, resumen)
         self.pestanas["Mapa"].mostrar(df, resumen)
         self.pestanas["Cargas"].mostrar(resumen)
-        self.avisar(f"Simulación completada con {backend.etiqueta(resumen['integrador'])}: "
-                    f"apogeo {resumen['apogeo']:.0f} m en t = {resumen['t_apogeo']:.1f} s", Tema.TEXTO_2)
 
     # --------------------------------------------------------- Configuración
     def guardar_configuracion(self):

@@ -6,7 +6,7 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 import pandas as pd
 
-from .tema import Tema, fuente
+from .tema import Tema, fuente, tono
 from .widgets import boton, colocar_figura, estilo_ejes, figura, nota, panel, titulo
 
 
@@ -22,10 +22,10 @@ class Tabla:
 
 
 TABLAS = (
-    Tabla("thrust", "Empuje", ("time", "thrust"), "Curva de empuje", "Tiempo (s)", "Empuje (N)", Tema.ROJO),
-    Tabla("drag", "Arrastre", ("mach", "cd"), "Cd contra número de Mach", "Mach", "Cd", Tema.VERDE),
+    Tabla("thrust", "Empuje", ("time", "thrust"), "Curva de empuje", "Tiempo (s)", "Empuje (N)", "ROJO"),
+    Tabla("drag", "Arrastre", ("mach", "cd"), "Cd contra número de Mach", "Mach", "Cd", "VERDE"),
     Tabla("mass", "Masa del motor", ("Time (s)", "Oxidizer Mass (kg)", "Fuel Mass (kg)"),
-          "Masa de propelente (oxidante + grano)", "Tiempo (s)", "Masa (kg)", Tema.AZUL),
+          "Masa de propelente (oxidante + grano)", "Tiempo (s)", "Masa (kg)", "AZUL"),
 )
 
 
@@ -51,14 +51,15 @@ class PestanaTablas(ctk.CTkFrame):
         self.datos = {}
         self.visible = None
         self.grid_rowconfigure(1, weight=1)
-        self.archivos, self.estados, self.marcos = {}, {}, {}
+        self.archivos, self.estados, self.marcos, self.titulos = {}, {}, {}, {}
         for i, tabla in enumerate(TABLAS):
             self.grid_columnconfigure(i, weight=1, uniform="tabla")
             marco = panel(self)
             marco.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
             marco.grid_columnconfigure((0, 1), weight=1)
-            titulo(marco, tabla.nombre).grid(row=0, column=0, sticky="w", padx=16, pady=(12, 0))
-            self.estados[tabla.clave] = ctk.CTkLabel(marco, text="", font=fuente(11), corner_radius=10)
+            self.titulos[tabla.clave] = titulo(marco, tabla.nombre)
+            self.titulos[tabla.clave].grid(row=0, column=0, sticky="w", padx=16, pady=(12, 0))
+            self.estados[tabla.clave] = ctk.CTkLabel(marco, text="", font=fuente(11))
             self.estados[tabla.clave].grid(row=0, column=1, sticky="e", padx=16, pady=(12, 0))
             self.archivos[tabla.clave] = ctk.CTkLabel(marco, text="", font=fuente(12, mono=True), text_color=Tema.TEXTO_2, anchor="w")
             self.archivos[tabla.clave].grid(row=1, column=0, columnspan=2, sticky="ew", padx=16)
@@ -99,11 +100,11 @@ class PestanaTablas(ctk.CTkFrame):
             if avisar:
                 messagebox.showerror("Error al cargar CSV", f"No se pudo leer el archivo.\n{error}")
             if tabla.clave not in self.datos:
-                self.estados[tabla.clave].configure(text="  Sin cargar  ", fg_color="#4A1A15", text_color="#FFB3AA")
+                self.estados[tabla.clave].configure(text="Sin cargar", text_color=Tema.ROJO)
             return False
         self.app.rutas[tabla.clave] = ruta
         self.archivos[tabla.clave].configure(text=os.path.basename(ruta))
-        self.estados[tabla.clave].configure(text="  Cargado  ", fg_color="#123A17", text_color="#8BEF94")
+        self.estados[tabla.clave].configure(text="Cargado", text_color=Tema.VERDE)
         return True
 
     def visualizar(self, tabla):
@@ -111,12 +112,12 @@ class PestanaTablas(ctk.CTkFrame):
             messagebox.showwarning("Sin datos", f"Cargue un archivo de {tabla.nombre.lower()}.")
             return
         self.visible = tabla
-        for clave, marco in self.marcos.items():
-            marco.configure(border_color=Tema.AMARILLO if clave == tabla.clave else Tema.BORDE)
+        for clave, etiqueta in self.titulos.items():   # la tabla graficada lleva el título en naranja
+            etiqueta.configure(text_color=Tema.ACENTO if clave == tabla.clave else Tema.TEXTO)
         x, y = self.datos[tabla.clave]
         self.ax.clear()
-        self.ax.plot(x, y, color=tabla.color, linewidth=1.8)
-        self.ax.fill_between(x, y, color=tabla.color, alpha=0.14)
+        self.ax.plot(x, y, color=tono(tabla.color), linewidth=1.6)
+        self.ax.fill_between(x, y, color=tono(tabla.color), alpha=0.10)
         estilo_ejes(self.ax, tabla.grafica, tabla.eje_x, tabla.eje_y)
         self.fig.tight_layout()
         self.lienzo.draw_idle()

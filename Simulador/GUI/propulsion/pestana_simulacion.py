@@ -60,7 +60,9 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
 
     def _mensaje_mapa(self, texto):
         self.ax_mapa.clear()
-        self.ax_mapa.set_facecolor("#1C1C1C")
+        for lado in self.ax_mapa.spines.values():
+            lado.set_visible(False)
+        self.ax_mapa.set_facecolor(Tema.CAMPO)
         self.ax_mapa.set_xticks([])
         self.ax_mapa.set_yticks([])
         self.ax_mapa.text(0.5, 0.5, texto, color=Tema.TENUE, fontsize=9, ha="center", va="center",
@@ -85,16 +87,18 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         if not fondo:
             return self._mensaje_mapa(f"Sin conexión: no se pudo descargar el mapa\n{lat:.5f}°, {lon:.5f}°")
         self.ax_mapa.clear()
+        for lado in self.ax_mapa.spines.values():
+            lado.set_visible(False)
         self.ax_mapa.imshow(fondo["imagen"], extent=fondo["extent"], interpolation="bilinear")
         x, y = mapa.a_pixeles(lat, lon, fondo["zoom"])
-        self.ax_mapa.plot(x, y, marker="^", color=Tema.VERDE, markersize=11, markeredgecolor="white")
+        self.ax_mapa.plot(x, y, marker="^", color=Tema.VERDE, markersize=11, markeredgecolor=Tema.FONDO, markeredgewidth=1.5)
         izq, der, abajo, arriba = fondo["limites"]
         self.ax_mapa.set_xlim(izq, der)
         self.ax_mapa.set_ylim(abajo, arriba)
         self.ax_mapa.set_xticks([])
         self.ax_mapa.set_yticks([])
         self.ax_mapa.text(0.99, 0.01, fondo["atribucion"], transform=self.ax_mapa.transAxes, ha="right", va="bottom",
-                          fontsize=6, bbox=dict(facecolor="white", alpha=0.7, edgecolor="none", pad=1))
+                          fontsize=6, color=Tema.TENUE, bbox=dict(facecolor=Tema.PANEL, alpha=0.8, edgecolor="none", pad=1))
         self.lienzo_mapa.draw_idle()
 
     # --------------------------------------------------------- Viento y riel
@@ -109,7 +113,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         self.brujula.grid(row=1, column=0, padx=(16, 4), pady=4)
         lado = ctk.CTkFrame(marco, fg_color="transparent")
         lado.grid(row=1, column=1, sticky="nsew", padx=(4, 16))
-        self.texto_riel = ctk.CTkLabel(lado, text="", font=fuente(13), text_color=Tema.AMARILLO, anchor="w")
+        self.texto_riel = ctk.CTkLabel(lado, text="", font=fuente(13), text_color=Tema.ACENTO, anchor="w")
         self.texto_riel.pack(fill="x", pady=(14, 0))
         self.texto_viento = ctk.CTkLabel(lado, text="", font=fuente(13), text_color=Tema.AZUL, anchor="w")
         self.texto_viento.pack(fill="x")
@@ -152,7 +156,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         constante = modo == "constante"
         for control in self.campos_constante:
             control.configure(state="normal" if constante else "disabled",
-                              text_color=Tema.TEXTO if constante else Tema.BORDE_CAMPO)
+                              text_color=Tema.TEXTO if constante else Tema.APAGADO)
         modelo = ("Viento constante: la dirección es de dónde viene (0° = norte, 90° = este)." if constante else
                   "Perfil del día: viento por niveles de altura del 22-jun-2024. La velocidad base y la dirección "
                   "solo aplican al modelo constante.")
@@ -181,7 +185,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         azimut, desde = self.app.numero("rail_azimuth"), self._viento_desde()
         hacia = (desde + 180) % 360
         flecha(hacia, 44, Tema.AZUL, 3, desde_atras=True)
-        flecha(azimut, 56, Tema.AMARILLO, 5)
+        flecha(azimut, 56, Tema.ACENTO, 5)
         c.create_oval(centro - 5, centro - 5, centro + 5, centro + 5, fill=Tema.TEXTO, outline="")
 
         relativo = (hacia - azimut) % 360
@@ -193,7 +197,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         elevacion = np.radians(self.app.numero("rail_angle"))
         self.riel.delete("all")
         self.riel.create_line(4, 68, 106, 68, fill=Tema.TENUE, width=2)
-        self.riel.create_line(14, 68, 14 + 62 * np.cos(elevacion), 68 - 62 * np.sin(elevacion), fill=Tema.AMARILLO, width=5, capstyle=tk.ROUND)
+        self.riel.create_line(14, 68, 14 + 62 * np.cos(elevacion), 68 - 62 * np.sin(elevacion), fill=Tema.ACENTO, width=5, capstyle=tk.ROUND)
 
     # ----------------------------------------------------------- Integración
     def _crear_integracion(self):
@@ -214,7 +218,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
             row=2, column=0, columnspan=2, sticky="ew", padx=16, pady=4)
         nota(marco, "En los métodos adaptativos el paso de tiempo es el máximo.").grid(row=3, column=0, columnspan=2, sticky="w", padx=16)
 
-        ctk.CTkLabel(marco, text="Recuperación", font=fuente(12), text_color=Tema.TEXTO_2, anchor="w").grid(
+        ctk.CTkLabel(marco, text="Recuperación", font=fuente(12), text_color=Tema.TENUE, anchor="w").grid(
             row=4, column=0, columnspan=2, sticky="w", padx=16, pady=(10, 0))
         opciones = list(zip(backend.RECUPERACION, self.RECUPERACIONES))
         self.recuperacion = Selector(marco, opciones, v["recovery"].set, vertical=True, alto=38)
@@ -223,7 +227,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         campo(marco, "Ráfaga de diseño para las cargas (m/s)", v["load_gust"]).grid(
             row=6, column=0, columnspan=2, sticky="ew", padx=16, pady=(10, 0))
 
-        lista = ctk.CTkFrame(marco, fg_color=Tema.FONDO, corner_radius=14)
+        lista = ctk.CTkFrame(marco, fg_color=Tema.FONDO, corner_radius=4)
         lista.grid(row=7, column=0, columnspan=2, sticky="ew", padx=16, pady=12)
         self.encabezado_lista = ctk.CTkLabel(lista, text="", font=fuente(13, negrita=True), anchor="w")
         self.encabezado_lista.pack(fill="x", padx=14, pady=(10, 2))

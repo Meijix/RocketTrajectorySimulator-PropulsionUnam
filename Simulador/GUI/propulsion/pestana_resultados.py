@@ -4,13 +4,12 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 import numpy as np
-from matplotlib.backends.backend_tkagg import NavigationToolbar2Tk
 
 from Simulador.GUI import backend
 from .graficas import PANELES, CapaMovil, Cursor, dibujar_serie, eventos_del_vuelo
 from .tema import Tema, fuente
 from .ventana_grafica import VentanaGrafica
-from .widgets import Tarjeta, boton, colocar_figura, figura, panel
+from .widgets import Tarjeta, barra_herramientas, boton, colocar_figura, figura, menu, panel
 
 
 class PestanaResultados(ctk.CTkFrame):
@@ -41,25 +40,23 @@ class PestanaResultados(ctk.CTkFrame):
         for i, (clave, nombre) in enumerate(self.TARJETAS):
             fila.grid_columnconfigure(i, weight=1, uniform="kpi")
             self.tarjetas[clave] = Tarjeta(fila, nombre, destacada=clave == "apogeo")
-            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
+            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 16, 0))
 
         control = panel(self)
-        control.grid(row=1, column=0, sticky="ew", pady=8)
+        control.grid(row=1, column=0, sticky="ew", pady=12)
         control.grid_columnconfigure(2, weight=1)
-        self.boton_reproducir = boton(control, "▶  Reproducir", self.alternar_reproduccion, state="disabled", width=130)
+        self.boton_reproducir = boton(control, "Reproducir", self.alternar_reproduccion, state="disabled", width=110)
         self.boton_reproducir.grid(row=0, column=0, padx=(12, 6), pady=8)
-        self.velocidad = ctk.CTkOptionMenu(control, values=list(self.VELOCIDADES), width=70, height=36, corner_radius=18,
-                                           fg_color=Tema.FONDO, button_color=Tema.BORDE_CAMPO, button_hover_color=Tema.TENUE,
-                                           text_color=Tema.TEXTO, dropdown_fg_color=Tema.PANEL, font=fuente(13))
+        self.velocidad = menu(control, valores=self.VELOCIDADES, width=76)
         self.velocidad.set("5×")
         self.velocidad.grid(row=0, column=1, padx=(0, 10))
-        self.tiempo = ctk.CTkSlider(control, from_=0, to=1, progress_color=Tema.AMARILLO, button_color=Tema.AMARILLO,
-                                    button_hover_color=Tema.AMARILLO_CLARO, fg_color=Tema.BORDE, command=self.ir_a,
+        self.tiempo = ctk.CTkSlider(control, from_=0, to=1, height=14, progress_color=Tema.TENUE, button_color=Tema.TEXTO,
+                                    button_hover_color=Tema.ACENTO, fg_color=Tema.BORDE, command=self.ir_a,
                                     state="disabled")
         self.tiempo.grid(row=0, column=2, sticky="ew")
         self.lectura = ctk.CTkLabel(control, text="", font=fuente(12, mono=True), text_color=Tema.TEXTO, width=430, anchor="w")
         self.lectura.grid(row=0, column=3, padx=12)
-        self.exportar = boton(control, "Exportar CSV", self.exportar_csv, state="disabled", border_color=Tema.TEXTO)
+        self.exportar = boton(control, "Exportar CSV", self.exportar_csv, state="disabled")
         self.exportar.grid(row=0, column=4, padx=(0, 12), pady=8)
 
         self.marco = panel(self)
@@ -69,7 +66,7 @@ class PestanaResultados(ctk.CTkFrame):
         self.fig = figura(9, 5)
         self.lienzo = colocar_figura(self.fig, self.marco)
         self.lienzo.get_tk_widget().grid(row=0, column=0, sticky="nsew", padx=10, pady=(10, 0))
-        self.barra = NavigationToolbar2Tk(self.lienzo, self.marco, pack_toolbar=False)   # zoom, desplazamiento y guardar imagen
+        self.barra = barra_herramientas(self.lienzo, self.marco)   # zoom, desplazamiento y guardar imagen
         self.barra.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         self.capa = CapaMovil(self.lienzo)
         self.lienzo.mpl_connect("motion_notify_event", self._al_mover_raton)
@@ -185,13 +182,13 @@ class PestanaResultados(ctk.CTkFrame):
         if self.instante >= self.t_final - 1e-6:
             self.ir_a(0.0)   # ya estaba al final: vuelve a empezar
         self.reproduciendo = True
-        self.boton_reproducir.configure(text="❚❚  Pausar")
+        self.boton_reproducir.configure(text="Pausar")
         self._ultimo_cuadro = time.perf_counter()
         self.after(self.CUADRO_MS, self._avanzar)
 
     def detener(self):
         self.reproduciendo = False
-        self.boton_reproducir.configure(text="▶  Reproducir")
+        self.boton_reproducir.configure(text="Reproducir")
 
     def _avanzar(self):
         """Avanza el vuelo según el tiempo real transcurrido, para que la rapidez no dependa del equipo."""

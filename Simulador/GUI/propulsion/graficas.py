@@ -11,7 +11,7 @@ from matplotlib.markers import MarkerStyle
 from matplotlib.path import Path
 from matplotlib.transforms import Affine2D
 
-from .tema import Tema
+from .tema import Tema, tono
 from .widgets import estilo_ejes
 
 
@@ -22,36 +22,36 @@ class Serie:
     y: str
     eje_x: str
     eje_y: str
-    color: str
+    color: str                   # nombre del color en el tema ("ROJO", "ACENTO"...)
     formato: str = "{:.1f}"      # cómo se escribe el valor en la lectura
     solo_ascenso: bool = False   # graficar solo entre la salida del riel y el apogeo
 
 
 TIEMPO = "Tiempo (s)"
 SERIES = (
-    Serie("Altitud", "t", "z", TIEMPO, "z (m)", Tema.AMARILLO, "{:.0f} m"),
-    Serie("Velocidad", "t", "velocidad", TIEMPO, "|v| (m/s)", Tema.AZUL, "{:.1f} m/s"),
-    Serie("Aceleración", "t", "aceleracion", TIEMPO, "|a| (m/s²)", Tema.ROJO, "{:.1f} m/s²"),
-    Serie("Número de Mach", "t", "mach", TIEMPO, "Mach", Tema.VERDE, "Mach {:.2f}"),
-    Serie("Ángulo de ataque (riel a apogeo)", "t", "alpha", TIEMPO, "α (°)", Tema.NARANJA, "{:.2f}°", solo_ascenso=True),
-    Serie("Trayectoria (plano de vuelo)", "x", "z", "x (m)", "z (m)", Tema.TEXTO, "z = {:.0f} m"),
-    Serie("Ángulo de cabeceo", "t", "theta", TIEMPO, "θ (°)", Tema.NARANJA, "{:.1f}°"),
-    Serie("Masa", "t", "masa", TIEMPO, "Masa (kg)", Tema.AZUL, "{:.2f} kg"),
-    Serie("Empuje", "t", "empuje", TIEMPO, "Empuje (N)", Tema.ROJO, "{:.0f} N"),
-    Serie("Arrastre", "t", "arrastre", TIEMPO, "Arrastre (N)", Tema.ROJO, "{:.0f} N"),
-    Serie("Fuerza normal", "t", "normal", TIEMPO, "Normal (N)", Tema.VERDE, "{:.1f} N"),
-    Serie("Margen estático", "t", "margen", TIEMPO, "Margen (calibres)", Tema.VERDE, "{:.2f} cal"),
-    Serie("Coeficiente de arrastre", "t", "cd", TIEMPO, "Cd", Tema.AMARILLO, "Cd {:.3f}"),
-    Serie("Viento", "t", "viento", TIEMPO, "Viento (m/s)", Tema.AZUL, "{:.1f} m/s"),
+    Serie("Altitud", "t", "z", TIEMPO, "z (m)", "ACENTO", "{:.0f} m"),
+    Serie("Velocidad", "t", "velocidad", TIEMPO, "|v| (m/s)", "AZUL", "{:.1f} m/s"),
+    Serie("Aceleración", "t", "aceleracion", TIEMPO, "|a| (m/s²)", "ROJO", "{:.1f} m/s²"),
+    Serie("Número de Mach", "t", "mach", TIEMPO, "Mach", "VERDE", "Mach {:.2f}"),
+    Serie("Ángulo de ataque (riel a apogeo)", "t", "alpha", TIEMPO, "α (°)", "AMARILLO", "{:.2f}°", solo_ascenso=True),
+    Serie("Trayectoria (plano de vuelo)", "x", "z", "x (m)", "z (m)", "TEXTO", "z = {:.0f} m"),
+    Serie("Ángulo de cabeceo", "t", "theta", TIEMPO, "θ (°)", "AMARILLO", "{:.1f}°"),
+    Serie("Masa", "t", "masa", TIEMPO, "Masa (kg)", "AZUL", "{:.2f} kg"),
+    Serie("Empuje", "t", "empuje", TIEMPO, "Empuje (N)", "ROJO", "{:.0f} N"),
+    Serie("Arrastre", "t", "arrastre", TIEMPO, "Arrastre (N)", "ROJO", "{:.0f} N"),
+    Serie("Fuerza normal", "t", "normal", TIEMPO, "Normal (N)", "VERDE", "{:.1f} N"),
+    Serie("Margen estático", "t", "margen", TIEMPO, "Margen (calibres)", "VERDE", "{:.2f} cal"),
+    Serie("Coeficiente de arrastre", "t", "cd", TIEMPO, "Cd", "ACENTO", "Cd {:.3f}"),
+    Serie("Viento", "t", "viento", TIEMPO, "Viento (m/s)", "AZUL", "{:.1f} m/s"),
 )
 PANELES = SERIES[:6]   # las seis que se ven en la pestaña Resultados
 
 
 def eventos_del_vuelo(resumen):
     """Instantes que se marcan con una línea punteada: (tiempo, color, nombre)."""
-    eventos = [(resumen["t_MECO"], Tema.NARANJA, "fin de quemado"), (resumen["t_apogeo"], Tema.VERDE, "apogeo")]
+    eventos = [(resumen["t_MECO"], Tema.AMARILLO, "fin de quemado"), (resumen["t_apogeo"], Tema.VERDE, "apogeo")]
     if resumen.get("t_principal") is not None:
-        eventos.append((resumen["t_principal"], "#C28BFF", "paracaídas principal"))
+        eventos.append((resumen["t_principal"], Tema.AZUL, "paracaídas principal"))
     return eventos
 
 
@@ -62,7 +62,7 @@ def dibujar_serie(ax, df, resumen, serie):
         tramo = df[(df["t"] >= (resumen["t_salida_riel"] or 0.0)) & (df["t"] <= resumen["t_apogeo"])]
     t, x, y = (tramo[columna].to_numpy(dtype=float) for columna in ("t", serie.x, serie.y))
     ax.clear()
-    ax.plot(x, y, color=serie.color, linewidth=1.4)
+    ax.plot(x, y, color=tono(serie.color), linewidth=1.4)
     if serie.x == "t":
         for instante, color, _ in eventos_del_vuelo(resumen):
             if instante <= df["t"].iloc[-1]:
@@ -131,7 +131,7 @@ class Cursor:
         if serie.x == "t":
             self.linea = capa.agregar(ax.axvline(0, color=Tema.TEXTO, linewidth=0.8, alpha=0.6, visible=False))
         tam, borde = (24, 1.2) if cabeceo is not None else (7, 2)
-        self.punto, = ax.plot([], [], marker="o", linestyle="none", color="white", markeredgecolor=serie.color,
+        self.punto, = ax.plot([], [], marker="o", linestyle="none", color=Tema.PANEL, markeredgecolor=tono(serie.color),
                               markeredgewidth=borde, markersize=tam, zorder=5)
         capa.agregar(self.punto)
 

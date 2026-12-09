@@ -6,7 +6,6 @@ componente es el que devuelve backend.analizar_estabilidad.
 from dataclasses import dataclass
 
 from Simulador.GUI import backend
-from .tema import Tema
 
 
 @dataclass(frozen=True)
@@ -26,7 +25,7 @@ class Componente:
     aviso: str = ""
 
 
-GRUPOS = {"Externos": Tema.VERDE, "Internos": Tema.AZUL, "Propelentes": Tema.ROJO}
+GRUPOS = {"Externos": "VERDE", "Internos": "AZUL", "Propelentes": "ROJO"}   # nombre del color en el tema
 AVISO_POSICION = "La posición se mide desde la punta de la nariz hasta el frente de la pieza."
 
 

@@ -27,35 +27,36 @@ class PestanaAnalisis(ctk.CTkFrame):
         nota(marco, "Posiciones medidas desde la punta de la nariz.").grid(row=0, column=0, sticky="e", padx=16, pady=(12, 4))
         estilo = ttk.Style(self)
         estilo.theme_use("default")
-        estilo.configure("Oscuro.Treeview", background=Tema.PANEL, fieldbackground=Tema.PANEL, foreground=Tema.TEXTO,
+        estilo.configure("Tabla.Treeview", background=Tema.PANEL, fieldbackground=Tema.PANEL, foreground=Tema.TEXTO,
                          rowheight=30, borderwidth=0, font=fuente_tk(12, mono=True))
-        estilo.configure("Oscuro.Treeview.Heading", background="#1E1E1E", foreground=Tema.TENUE, borderwidth=0,
+        estilo.configure("Tabla.Treeview.Heading", background=Tema.PANEL, foreground=Tema.TENUE, borderwidth=0, relief="flat",
                          font=fuente_tk(12))
-        estilo.map("Oscuro.Treeview", background=[("selected", "#3A3712")], foreground=[("selected", Tema.AMARILLO)])
+        estilo.map("Tabla.Treeview.Heading", background=[("active", Tema.PANEL)])
+        estilo.map("Tabla.Treeview", background=[("selected", Tema.SELECCION)], foreground=[("selected", Tema.ACENTO)])
         columnas = (("componente", "Componente", 220, "w"), ("masa", "Masa (kg)", 110, "e"),
                     ("cg", "Centro de gravedad (m)", 170, "e"), ("cp", "Centro de presión (m)", 170, "e"))
-        self.tabla = ttk.Treeview(marco, columns=[c[0] for c in columnas], show="headings", style="Oscuro.Treeview")
+        self.tabla = ttk.Treeview(marco, columns=[c[0] for c in columnas], show="headings", style="Tabla.Treeview")
         for clave, texto, ancho, ancla in columnas:
             self.tabla.heading(clave, text=texto)
             self.tabla.column(clave, width=ancho, anchor=ancla)
-        self.tabla.tag_configure("total", foreground=Tema.AMARILLO)
+        self.tabla.tag_configure("total", foreground=Tema.ACENTO)
         self.tabla.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 16))
 
         lado = ctk.CTkFrame(self, fg_color="transparent")
         lado.grid(row=0, column=1, sticky="nsew")
         lado.grid_columnconfigure((0, 1), weight=1, uniform="lado")
-        boton(lado, "Calcular CG y CP", self.calcular, border_color=Tema.TEXTO).grid(row=0, column=0, columnspan=2, sticky="ew")
-        self.estado = Selector(lado, (("despegue", "Al despegue"), ("seco", "Sin propelente")), lambda _: self._mostrar(), alto=36)
+        boton(lado, "Calcular CG y CP", self.calcular).grid(row=0, column=0, columnspan=2, sticky="ew")
+        self.estado = Selector(lado, (("despegue", "Al despegue"), ("seco", "Sin propelente")), lambda _: self._mostrar())
         self.estado.grid(row=1, column=0, columnspan=2, sticky="ew", pady=8)
         self.estado.grid_columnconfigure((0, 1), weight=1)
         self.tarjetas = {}
         for i, (clave, nombre) in enumerate((("masa", "Masa total"), ("longitud", "Longitud"), ("cg", "CG"), ("cp", "CP"))):
             self.tarjetas[clave] = Tarjeta(lado, nombre)
-            self.tarjetas[clave].grid(row=2 + i // 2, column=i % 2, sticky="nsew", padx=(0, 4) if i % 2 == 0 else (4, 0), pady=4)
+            self.tarjetas[clave].grid(row=2 + i // 2, column=i % 2, sticky="nsew", padx=(0, 8) if i % 2 == 0 else (8, 0), pady=(10, 0))
         self.margen = Tarjeta(lado, "Margen estático")
-        self.margen.grid(row=4, column=0, columnspan=2, sticky="ew", pady=4)
-        self.barra = tk.Canvas(self.margen, height=44, bg=Tema.PANEL, highlightthickness=0)
-        self.barra.pack(fill="x", padx=14, pady=(0, 10))
+        self.margen.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        self.barra = tk.Canvas(self.margen, height=40, bg=Tema.FONDO, highlightthickness=0)
+        self.barra.pack(fill="x", pady=(4, 6))
         self.barra.bind("<Configure>", lambda _: self._dibujar_barra())
         nota(lado, "Margen estático = (CP − CG) / diámetro. Menos de 1 calibre es inestable; "
                    "de 1.5 en adelante, estable.", wraplength=300).grid(row=5, column=0, columnspan=2, sticky="w", pady=4)
@@ -106,8 +107,8 @@ class PestanaAnalisis(ctk.CTkFrame):
         c.delete("all")
         if ancho < 20:
             return
-        for inicio, fin, color in ((0, 1, "#8A2A20"), (1, 1.5, "#8A7F1A"), (1.5, tope, "#1E6B28")):
-            c.create_rectangle(ancho * inicio / tope, 8, ancho * fin / tope, 20, fill=color, outline="")
+        for inicio, fin, color in ((0, 1, Tema.ROJO), (1, 1.5, Tema.AMARILLO), (1.5, tope, Tema.VERDE)):
+            c.create_rectangle(ancho * inicio / tope, 12, ancho * fin / tope, 16, fill=color, outline="")
         for valor, texto, ancla in ((0, "0", "w"), (1.5, "1.5", "center"), (tope, "8", "e")):
             c.create_text(ancho * valor / tope, 34, text=texto, fill=Tema.TENUE, anchor=ancla, font=fuente_tk(10, mono=True))
         if self.estabilidad:

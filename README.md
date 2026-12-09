@@ -37,7 +37,7 @@ Las tres figuras las dibuja el programa (son las que aparecen dentro de la inter
 
 ### Interfaz con el estilo de Propulsión UNAM
 
-Hay una segunda interfaz, `PropulsionGUI`, con los colores del equipo: fondo negro, texto blanco y amarillo para la acción principal. Hace lo mismo que la anterior y responde mientras se escribe.
+Hay una segunda interfaz, `PropulsionGUI`, con el estilo de los documentos del equipo: el logo, el naranja de Propulsión UNAM y un modo oscuro y otro claro. Hace lo mismo que la anterior y responde mientras se escribe.
 
 <table>
   <tr>
@@ -159,7 +159,7 @@ Dos avisos:
 python -m Simulador.GUI.PropulsionGUI
 ```
 
-Tiene las mismas siete pestañas y usa el mismo motor de simulación. También abre con el Xitle II cargado. Arriba están las pestañas y abajo, siempre a la vista, el botón amarillo "Ejecutar Simulación", "Guardar Datos", "Cargar Datos" y el estado de la corrida.
+Tiene las mismas siete pestañas y usa el mismo motor de simulación. También abre con el Xitle II cargado. Arriba están el logo, las pestañas y el botón "Modo claro" (o "Modo oscuro"), que cambia los colores de toda la ventana sin perder lo escrito; la elección se recuerda para la siguiente vez. Abajo, siempre a la vista, están el botón naranja "Ejecutar simulación", "Guardar datos", "Cargar datos" y el estado de la corrida.
 
 1. **Cohete.** A la izquierda está la lista de piezas, en tres grupos: externas, internas y propelentes. Al elegir una, sus campos aparecen a la derecha. También se puede elegir tocándola en el dibujo. Al cambiar un valor, el dibujo, el centro de gravedad, el centro de presión y el margen estático se recalculan solos, sin oprimir ningún botón. La masa se puede mover además con un control deslizante. "Restablecer valores del Xitle II" regresa todas las piezas a sus valores originales.
 2. **Tablas de Datos.** Una tarjeta por tabla (empuje, arrastre y masa del motor) con el archivo en uso. "Importar CSV" carga otro archivo y "Visualizar" lo grafica. Si la tabla de masa dura distinto que la curva de empuje, lo avisa debajo de la gráfica.
@@ -177,7 +177,8 @@ Diferencias con `ModernGUI`:
 
 - El mapa del sitio en la pestaña "Simulación" funciona también con Tk 9.
 - No hay botón "Actualizar Cohete", porque el esquema se actualiza solo.
-- La letra es Lexend si está instalada en el sistema; si no, usa otra parecida.
+- Tiene modo oscuro y modo claro.
+- Los títulos usan Century Gothic o Poppins, y el texto Inter, si están instaladas en el sistema; si no, usa otras parecidas (Futura y Avenir Next en macOS).
 
 ### Sin interfaz
 

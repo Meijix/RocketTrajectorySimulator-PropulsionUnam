@@ -29,14 +29,14 @@ class PestanaCargas(ctk.CTkFrame):
         for i, (clave, nombre) in enumerate(self.TARJETAS):
             fila.grid_columnconfigure(i, weight=1, uniform="cargas")
             self.tarjetas[clave] = Tarjeta(fila, nombre, destacada=clave == "flameo")
-            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
+            self.tarjetas[clave].grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 16, 0))
 
         control = panel(self)
-        control.grid(row=1, column=0, sticky="ew", pady=8)
+        control.grid(row=1, column=0, sticky="ew", pady=12)
         control.grid_columnconfigure(0, weight=1)
         self.explicacion = nota(control, "", wraplength=1050)
         self.explicacion.grid(row=0, column=0, sticky="w", padx=16, pady=10)
-        self.exportar = boton(control, "Exportar CSV", self.exportar_csv, state="disabled", border_color=Tema.TEXTO)
+        self.exportar = boton(control, "Exportar CSV", self.exportar_csv, state="disabled")
         self.exportar.grid(row=0, column=1, padx=12, pady=8)
 
         self.marco = panel(self)
@@ -117,7 +117,7 @@ class PestanaCargas(ctk.CTkFrame):
         self.fig.clear()
         ejes = self.fig.subplots(3, 1, sharex=True)
         for ax, (clave, etiqueta) in zip(ejes, self.PANELES):
-            ax.plot(env["s"], env[clave], color=Tema.AMARILLO, linewidth=1.6, label="Viento simulado")
+            ax.plot(env["s"], env[clave], color=Tema.ACENTO, linewidth=1.6, label="Viento simulado")
             if rafaga:
                 ax.plot(env["s"], rafaga[clave], color=Tema.ROJO, linewidth=1.6, linestyle="--",
                         label=f"Con ráfaga lateral de {env['rafaga']:g} m/s")
