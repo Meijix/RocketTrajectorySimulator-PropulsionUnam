@@ -35,22 +35,30 @@ guardar_figuras_al_mostrar(os.path.join(CARPETA, 'figuras'))
 TipoVuelo = 'VueloLibre'
 #Integradores a comparar: todos los del catálogo, con su nombre corto
 integradores = list(METODOS)
-dt = c_init.dt              # paso (métodos de paso fijo) o paso máximo (adaptativos)
-dt_referencia = dt / 5      # la solución de referencia usa DOP853 con un paso cinco veces menor
+dt = c_init.dt              # paso de los métodos propios; en los de SciPy es el primer paso y el intervalo de salida
+# La solución de referencia usa DOP853 con tolerancias mucho más estrictas que las del simulador
+# (rtol = 1e-6, atol = 1e-9, paso máximo de 1 s) y con el paso acotado
+tol_referencia = 1e-10
+paso_max_referencia = dt / 2
 
 
-def simular(clave, paso):
-    """Vuelo libre del Xitle II con el integrador indicado. Devuelve el objeto Vuelo, tiempos, estados y el tiempo de cómputo."""
+def simular(clave, paso, **control):
+    """Vuelo libre del Xitle II con el integrador indicado. Devuelve el objeto Vuelo, tiempos, estados y el tiempo de cómputo.
+
+    `control` cambia el control de paso de los métodos de SciPy (rtol, atol, paso_maximo).
+    """
     Xitle.quitar_paracaidas()
     vuelo = Vuelo(Xitle, c_init.atmosfera_actual, c_init.viento_actual)
+    for nombre, valor in control.items():
+        setattr(vuelo, nombre, valor)
     inicio = time.perf_counter()
     with contextlib.redirect_stdout(io.StringIO()):
         salida = vuelo.simular_vuelo(c_init.estado.copy(), c_init.t_max, paso, paso, clave)
     return vuelo, np.array(salida[0]), np.array(salida[1]), time.perf_counter() - inicio
 
 
-print(f"Solución de referencia: DOP853 con paso máximo {dt_referencia:g} s ...")
-_, t_ref, sim_ref, _ = simular('DOP853', dt_referencia)
+print(f"Solución de referencia: DOP853 con tolerancia {tol_referencia:g} y paso máximo {paso_max_referencia:g} s ...")
+_, t_ref, sim_ref, _ = simular('DOP853', dt, rtol=tol_referencia, atol=tol_referencia, paso_maximo=paso_max_referencia)
 apogeo_ref = sim_ref[:, 2].max()
 t_impacto_ref = t_ref[-1]
 
@@ -104,7 +112,7 @@ os.makedirs(CARPETA, exist_ok=True)
 ruta_tabla = os.path.join(CARPETA, 'tabla_integradores.csv')
 tabla.to_csv(ruta_tabla, index=False)
 print()
-print(f"{TipoVuelo} del Xitle II, dt = {dt:g} s. Referencia: DOP853 con paso máximo {dt_referencia:g} s "
+print(f"{TipoVuelo} del Xitle II, dt = {dt:g} s. Referencia: DOP853 con tolerancia {tol_referencia:g} y paso máximo {paso_max_referencia:g} s "
       f"(apogeo {apogeo_ref:.2f} m, impacto {t_impacto_ref:.3f} s)")
 print(tabla.drop(columns=['Nombre']).to_string(index=False, float_format=lambda v: f"{v:.4g}"))
 print(f"Tabla guardada en: {ruta_tabla}")
