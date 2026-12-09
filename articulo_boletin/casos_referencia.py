@@ -10,8 +10,8 @@ Tres problemas de valor inicial, del más sencillo al más exigente:
 Para cada uno se corren las 40 configuraciones del artículo:
 
     Euler y RK4 (propios del simulador), paso fijo, 6 valores de dt      2 x 6 = 12
-    RK45, DOP853, BDF, LSODA (SciPy), paso máximo, 6 valores de dt       4 x 6 = 24
-    RK45, DOP853, BDF, LSODA (SciPy), paso libre                               4
+    DOPRI5, DOP853, BDF, LSODA (SciPy), paso máximo, 6 valores de dt     4 x 6 = 24
+    DOPRI5, DOP853, BDF, LSODA (SciPy), paso libre                             4
 
 y, aparte, un barrido de tolerancias de los cuatro adaptativos en paso libre.
 
@@ -32,7 +32,7 @@ from scipy.integrate import solve_ivp
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
-from Paquetes.PaqueteEDOs.metodos import resolver  # noqa: E402
+from Paquetes.PaqueteEDOs.metodos import clave_scipy, resolver  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TABLAS = os.path.join(AQUI, "tablas")
@@ -45,7 +45,7 @@ K_LINEAL = 0.1                 # kg/s
 K_CUADRATICO = 0.01            # kg/m
 DT_VALS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
 FIJOS = ["Euler", "RK4"]
-ADAPTATIVOS = ["RK45", "DOP853", "BDF", "LSODA"]
+ADAPTATIVOS = ["DOPRI5", "DOP853", "BDF", "LSODA"]
 RTOL, ATOL = 1e-3, 1e-6        # tolerancias por defecto de solve_ivp (las de las 40 configuraciones)
 TOLERANCIAS = [(1e-3, 1e-6), (1e-6, 1e-9), (1e-9, 1e-12)]   # barrido en paso libre
 PISO = 1e-11                   # m; por debajo de esto el error es redondeo
@@ -81,7 +81,7 @@ def f3(t, u):                                   # u = (x, z, vx, vz)
 
 
 def referencia_numerica(f, u0, T, metodo="DOP853", tol=1e-13):
-    sol = solve_ivp(f, (0.0, T), u0, method=metodo, rtol=tol, atol=tol, dense_output=True)
+    sol = solve_ivp(f, (0.0, T), u0, method=clave_scipy(metodo), rtol=tol, atol=tol, dense_output=True)
     return sol.sol
 
 
@@ -137,7 +137,7 @@ def correr_scipy(nombre, p, ref, malla, paso_max=np.inf, rtol=RTOL, atol=ATOL):
         cuenta[0] += 1
         return p["f"](t, u)
 
-    sol = solve_ivp(f, (0.0, p["T"]), p["u0"], method=nombre, max_step=paso_max, rtol=rtol, atol=atol, dense_output=True)
+    sol = solve_ivp(f, (0.0, p["T"]), p["u0"], method=clave_scipy(nombre), max_step=paso_max, rtol=rtol, atol=atol, dense_output=True)
     if sol.status != 0:
         raise RuntimeError(f"{nombre}: {sol.message}")
     nfev = cuenta[0]
@@ -145,7 +145,7 @@ def correr_scipy(nombre, p, ref, malla, paso_max=np.inf, rtol=RTOL, atol=ATOL):
     mejor = np.inf                      # tiempo de cómputo: el menor de 5 corridas sin salida densa
     for _ in range(5):
         inicio = perf_counter()
-        solve_ivp(p["f"], (0.0, p["T"]), p["u0"], method=nombre, max_step=paso_max, rtol=rtol, atol=atol)
+        solve_ivp(p["f"], (0.0, p["T"]), p["u0"], method=clave_scipy(nombre), max_step=paso_max, rtol=rtol, atol=atol)
         mejor = min(mejor, perf_counter() - inicio)
     return dict(pasos=len(sol.t) - 1, nfev=nfev, tiempo_ms=mejor * 1e3, error_pos=e_pos, error_vel=e_vel, error_energia=e_en)
 

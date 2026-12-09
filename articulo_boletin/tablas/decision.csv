@@ -1,4 +1,4 @@
-,Peso,Euler,RK4,RK45,DOP853,BDF,LSODA
+,Peso,Euler,RK4,DOPRI5,DOP853,BDF,LSODA
 Precisión en posición,0.3,1.0,4.1,4.43,5.0,2.29,3.47
 Eficiencia,0.2,1.0,4.62,4.71,4.4,4.52,5.0
 Convergencia,0.15,1.03,4.38,5.0,5.0,1.59,2.98

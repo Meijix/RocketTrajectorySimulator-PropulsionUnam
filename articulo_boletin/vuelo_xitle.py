@@ -21,6 +21,7 @@ from scipy.integrate import solve_ivp
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
+from Paquetes.PaqueteEDOs.metodos import clave_scipy  # noqa: E402
 from Paquetes.PaqueteFisica.atmosfera import atmosfera  # noqa: E402
 from Paquetes.PaqueteFisica.riel import Torrelanzamiento  # noqa: E402
 from Paquetes.PaqueteFisica.viento import Viento  # noqa: E402
@@ -151,7 +152,7 @@ def _reiniciar(vuelo):
 # Vuelo.atol y Vuelo.paso_maximo). La configuración anterior del simulador era DOP853 con
 # rtol = 1e-3, atol = 1e-6 y paso máximo de 0.01 s; da la misma trayectoria (difiere menos de 1 m)
 # con unas veinte veces más evaluaciones de las derivadas.
-METODO, RTOL, ATOL, PASO_MAX = "RK45", 1e-6, 1e-9, 1.0
+METODO, RTOL, ATOL, PASO_MAX = "DOPRI5", 1e-6, 1e-9, 1.0   # Dormand-Prince 5(4); en SciPy, "RK45"
 CONFIGURACION_ANTERIOR = dict(metodo="DOP853", rtol=1e-3, atol=1e-6, paso_max=0.01)
 
 
@@ -167,7 +168,7 @@ def integrar(vuelo, estado0, metodo=METODO, rtol=RTOL, atol=ATOL, paso_max=PASO_
     impacto.direction, impacto.terminal = -1, True
     inicio = perf_counter()
     with contextlib.redirect_stdout(io.StringIO()):
-        sol = solve_ivp(vuelo.fun_derivs, (0.0, t_max), estado0, method=metodo, events=[impacto], rtol=rtol, atol=atol,
+        sol = solve_ivp(vuelo.fun_derivs, (0.0, t_max), estado0, method=clave_scipy(metodo), events=[impacto], rtol=rtol, atol=atol,
                         max_step=paso_max, first_step=min(paso_max, 0.01), dense_output=densa)
     sol.segundos = perf_counter() - inicio
     sol.evaluaciones = vuelo.evaluaciones

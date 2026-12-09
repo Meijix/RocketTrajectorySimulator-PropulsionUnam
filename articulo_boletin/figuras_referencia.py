@@ -29,7 +29,7 @@ def figura_convergencia(df, clave="P3"):
     """Error de posición contra el paso: paso fijo y paso máximo (líneas), paso libre (marcas a la derecha)."""
     d = df[df["problema"] == clave]
     fig, ax = plt.subplots(figsize=(7.2, 5.0))
-    x_libre = {"DOP853": 1.15, "RK45": 1.48, "BDF": 1.9, "LSODA": 2.45}   # separados para que no se encimen
+    x_libre = {"DOP853": 1.15, "DOPRI5": 1.48, "BDF": 1.9, "LSODA": 2.45}   # separados para que no se encimen
     for m in ORDEN:
         e = ESTILO[m]
         sub = d[(d["metodo"] == m) & d["modo"].isin(["paso fijo", "paso máximo"])].sort_values("dt")

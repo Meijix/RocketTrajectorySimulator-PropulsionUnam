@@ -48,16 +48,16 @@ where `p` is the order of the lower-order formula and `S` is a safety factor of 
 | RK4 | `RungeKutta4` | classical Runge-Kutta | mine |
 | RKF45 | `RKF45` | Runge-Kutta-Fehlberg 4(5) | mine |
 | RK23 | `RK23` | Bogacki-Shampine 3(2) | SciPy |
-| RK45 | `RK45` | Dormand-Prince 5(4) | SciPy |
+| DOPRI5 | `RK45` | Dormand-Prince 5(4) | SciPy |
 | DOP853 | `DOP853` | Dormand-Prince 8(5,3) | SciPy |
 | BDF | `BDF` | backward differentiation, order 1 to 5 | SciPy |
 | LSODA | `LSODA` | Adams and BDF with automatic switching | SciPy |
 
-The SciPy `RK45` is Dormand-Prince and not Fehlberg. Both are pairs of order 4 and 5 with different coefficients. A test checks this so the names cannot drift again.
+The SciPy `RK45` is Dormand-Prince and not Fehlberg. Both are pairs of order 4 and 5 with different coefficients. To avoid the confusion, its short name is DOPRI5 (the name Hairer and Wanner gave it; DOP853 is their order 8 version), while its key stays `RK45` because that is the name `solve_ivp` expects and the one saved configurations store. A test checks this so the names cannot drift again.
 
 The lists `FIJOS`, `ADAPTATIVOS` and `CLAVES_VUELO` are derived from the catalog. The interface, the comparison scripts and the tests read them, so a name means the same method everywhere.
 
-`metodo(nombre)` finds an entry by short name or by flight key. `etiqueta(nombre)` returns a legend text such as `RK45 · Dormand-Prince 5(4)`. `tabla_metodos()` returns the catalog as a list of dictionaries.
+`metodo(nombre)` finds an entry by short name or by flight key. `etiqueta(nombre)` returns a legend text such as `DOPRI5 · Dormand-Prince 5(4)`. `tabla_metodos()` returns the catalog as a list of dictionaries.
 
 ## Solving a problem
 
@@ -67,7 +67,7 @@ The lists `FIJOS`, `ADAPTATIVOS` and `CLAVES_VUELO` are derived from the catalog
 from Paquetes.PaqueteEDOs.metodos import resolver
 
 sol = resolver("RKF45", f, (0, 20), y0)            # adaptive, free step
-sol = resolver("RK45", f, (0, 20), y0, dt=0.1)     # adaptive, maximum step 0.1
+sol = resolver("DOPRI5", f, (0, 20), y0, dt=0.1)   # adaptive, maximum step 0.1 ("RK45" works too)
 sol = resolver("RK4", f, (0, 20), y0, dt=0.1)      # fixed step 0.1
 ```
 

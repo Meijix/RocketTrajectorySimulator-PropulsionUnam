@@ -278,7 +278,7 @@ if __name__ == '__main__':
 
     print('Estado final LOSDA:', state_values_LOSDA[-1])
     print('Estado final RK23:', state_values_RK23[-1])
-    print('Estado final RK45:', state_values_RK45[-1])
+    print('Estado final Dormand-Prince 5(4) (RK45 de SciPy):', state_values_RK45[-1])
     print('Estado final DOP853:', state_values_DOP853[-1])
 
     #Extraer las coordenadas x, y, z
@@ -311,7 +311,7 @@ if __name__ == '__main__':
     axs[0].plot(time, x_exacta, label='exacta', color='red', linestyle='--')
     axs[0].plot(t_values, x_values_LOSDA, label='LSODA', color='green', linestyle='-.')
     axs[0].plot(t_values, x_values_RK23, label='RK23', color='purple', linestyle=':')
-    axs[0].plot(t_values, x_values_RK45, label='RK45', color='orange', linestyle='-.')
+    axs[0].plot(t_values, x_values_RK45, label='Dormand-Prince 5(4)', color='orange', linestyle='-.')
     axs[0].plot(t_values, x_values_DOP853, label='DOP853', color='black', linestyle=':')
     #axs[0].set_xlabel('Tiempo')
     axs[0].set_ylabel('x')
@@ -324,7 +324,7 @@ if __name__ == '__main__':
     axs[1].plot(time, y_exacta, label='exacta', color='red', linestyle='--')
     axs[1].plot(t_values, y_values_LOSDA, label='LSODA', color='green', linestyle='-.')
     axs[1].plot(t_values, y_values_RK23, label='RK23', color='purple', linestyle=':')
-    axs[1].plot(t_values, y_values_RK45, label='RK45', color='orange', linestyle='-.')
+    axs[1].plot(t_values, y_values_RK45, label='Dormand-Prince 5(4)', color='orange', linestyle='-.')
     axs[1].plot(t_values, y_values_DOP853, label='DOP853', color='black', linestyle=':')
     #axs[1].set_xlabel('Tiempo')
     axs[1].set_ylabel('y')
@@ -337,7 +337,7 @@ if __name__ == '__main__':
     axs[2].plot(time, z_exacta, label='exacta', color='red', linestyle='--')
     axs[2].plot(t_values, z_values_LOSDA, label='LOSDA', color='green', linestyle='-.')
     axs[2].plot(t_values, z_values_RK23, label='RK23', color='purple', linestyle=':')
-    axs[2].plot(t_values, z_values_RK45, label='RK45', color='orange', linestyle='-.')
+    axs[2].plot(t_values, z_values_RK45, label='Dormand-Prince 5(4)', color='orange', linestyle='-.')
     axs[2].plot(t_values, z_values_DOP853, label='DOP853', color='black', linestyle=':')
     axs[2].set_xlabel('Tiempo')
     axs[2].set_ylabel('z')

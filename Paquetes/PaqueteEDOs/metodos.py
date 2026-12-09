@@ -3,10 +3,15 @@
 Todas las comparaciones (casos simples, vuelo completo, pruebas) toman de aquí la lista
 de métodos y sus nombres, para que un mismo nombre signifique siempre el mismo método.
 
+Cada método tiene un nombre corto (para leyendas y tablas) y una clave (con la que se elige en
+el simulador). En los de SciPy la clave es el nombre que pide solve_ivp, y no siempre dice qué
+método es: la clave "RK45" es Dormand-Prince 5(4), no Runge-Kutta-Fehlberg 4(5). Por eso su
+nombre corto es DOPRI5, como lo llamaron Hairer y Wanner (DOP853 es su versión de orden 8).
+
     from Paquetes.PaqueteEDOs.metodos import METODOS, FIJOS, ADAPTATIVOS, resolver
 
     sol = resolver("RKF45", f, (0, 20), y0)             # adaptativo, paso libre
-    sol = resolver("RK45", f, (0, 20), y0, dt=0.1)      # adaptativo con paso máximo 0.1
+    sol = resolver("DOPRI5", f, (0, 20), y0, dt=0.1)    # adaptativo con paso máximo 0.1 (también vale "RK45")
     sol = resolver("RK4", f, (0, 20), y0, dt=0.1)       # paso fijo 0.1
     sol.t, sol.y, sol.pasos, sol.nfev, sol.tiempo
 """
@@ -37,7 +42,7 @@ METODOS = {m.corto: m for m in [
     Metodo("RK4", "RungeKutta4", "Runge-Kutta clásico de orden 4", "4", "fijo", "propio", "explícito", RungeKutta4),
     Metodo("RKF45", "RKF45", "Runge-Kutta-Fehlberg 4(5)", "5(4)", "adaptativo", "propio", "explícito", RKF45),
     Metodo("RK23", "RK23", "Bogacki-Shampine 3(2)", "3(2)", "adaptativo", "SciPy", "explícito"),
-    Metodo("RK45", "RK45", "Dormand-Prince 5(4)", "5(4)", "adaptativo", "SciPy", "explícito"),
+    Metodo("DOPRI5", "RK45", "Dormand-Prince 5(4)", "5(4)", "adaptativo", "SciPy", "explícito"),
     Metodo("DOP853", "DOP853", "Dormand-Prince 8(5,3)", "8(5,3)", "adaptativo", "SciPy", "explícito"),
     Metodo("BDF", "BDF", "BDF de orden variable (1 a 5)", "1-5", "adaptativo", "SciPy", "implícito"),
     Metodo("LSODA", "LSODA", "LSODA (Adams / BDF con cambio automático)", "variable", "adaptativo", "SciPy", "automático"),
@@ -59,8 +64,17 @@ def metodo(nombre):
     raise KeyError(f"Método desconocido: {nombre!r}. Disponibles: {', '.join(METODOS)}")
 
 
+def clave_scipy(nombre):
+    """Nombre que hay que darle a solve_ivp: la clave si el método está en el catálogo
+    ("DOPRI5" -> "RK45"), o el nombre tal cual si no (por ejemplo "Radau")."""
+    try:
+        return metodo(nombre).clave
+    except KeyError:
+        return nombre
+
+
 def etiqueta(nombre):
-    """Texto para leyendas: 'RK45 · Dormand-Prince 5(4)'."""
+    """Texto para leyendas: 'DOPRI5 · Dormand-Prince 5(4)'."""
     m = metodo(nombre)
     return f"{m.corto} · {m.nombre}"
 
@@ -195,7 +209,7 @@ def tabla_metodos():
 def tabla_comparacion(df_err, corridas, col_posicion, col_velocidad):
     """Tabla de resultados de una comparación: una fila por método y modo de paso.
 
-    df_err    DataFrame con la columna "Método" ("RK45_auto", "RK4_dt=0.1", ...) y los errores.
+    df_err    DataFrame con la columna "Método" ("DOPRI5_auto", "RK4_dt=0.1", ...) y los errores.
     corridas  diccionario {nombre: Solucion} con las integraciones correspondientes.
     """
     import pandas as pd

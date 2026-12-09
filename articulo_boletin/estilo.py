@@ -8,13 +8,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 # (Paleta comprobada para daltonismo; el marcador distingue a los métodos también en gris.)
 ESTILO = {
     "DOP853": dict(color="#257de0", marker="o", nombre="Dormand–Prince 8(5,3)"),
-    "RK45":   dict(color="#f47230", marker="s", nombre="Dormand–Prince 5(4)"),
+    "DOPRI5": dict(color="#f47230", marker="s", nombre="Dormand–Prince 5(4)"),
     "RK4":    dict(color="#00b894", marker="^", nombre="Runge–Kutta 4"),
     "Euler":  dict(color="#f2a600", marker="D", nombre="Euler"),
     "BDF":    dict(color="#ee7fac", marker="v", nombre="BDF"),
     "LSODA":  dict(color="#008a17", marker="P", nombre="LSODA"),
 }
-ORDEN = ["DOP853", "RK45", "RK4", "Euler", "BDF", "LSODA"]
+ORDEN = ["DOP853", "DOPRI5", "RK4", "Euler", "BDF", "LSODA"]
 TINTA, TINTA_2, REJILLA = "#191919", "#666666", "#e3e3e3"
 MEDIDO, SIMULADOR, OPENROCKET = "#191919", "#257de0", "#f47230"
 

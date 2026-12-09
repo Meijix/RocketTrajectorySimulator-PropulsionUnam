@@ -209,7 +209,7 @@ class PestanaSimulacion(ctk.CTkScrollableFrame):
         campo(marco, "Tiempo máximo (s)", v["sim_max_time"]).grid(row=1, column=0, sticky="ew", padx=(16, 6), pady=4)
         campo(marco, "Paso de tiempo (s)", v["sim_time_step"]).grid(row=1, column=1, sticky="ew", padx=(6, 16), pady=4)
 
-        # El menú muestra "RK45 · Dormand-Prince 5(4)"; el parámetro guarda solo la clave
+        # El menú muestra "DOPRI5 · Dormand-Prince 5(4)"; el parámetro guarda solo la clave ("RK45", la de SciPy)
         self.etiquetas = {clave: backend.etiqueta(clave) for clave in backend.INTEGRADORES}
         self.integrador = tk.StringVar(value=self.etiquetas.get(v["integrator"].get(), ""))
         self.integrador.trace_add("write", lambda *_: v["integrator"].set(

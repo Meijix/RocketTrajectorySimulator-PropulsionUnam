@@ -35,7 +35,7 @@ import pandas as pd
 
 from articulo_boletin.casos_referencia import PISO, TABLAS, orden_observado
 
-METODOS = ["Euler", "RK4", "RK45", "DOP853", "BDF", "LSODA"]
+METODOS = ["Euler", "RK4", "DOPRI5", "DOP853", "BDF", "LSODA"]
 CRITERIOS = ["Precisión en posición", "Eficiencia", "Convergencia", "Consistencia física", "Estabilidad"]
 PESOS = {"Precisión en posición": 0.30, "Eficiencia": 0.20, "Convergencia": 0.15,
          "Consistencia física": 0.15, "Estabilidad": 0.20}

@@ -6,7 +6,7 @@ que aquí se prueba directamente sobre el vuelo del Xitle II, de tres maneras:
     1. Autovalores del jacobiano de las ecuaciones a lo largo de la trayectoria. Dan las
        escalas de tiempo del modelo y el paso máximo que tolera un método explícito por
        estabilidad; se compara con el paso que el método elige por precisión.
-    2. El mismo vuelo con métodos explícitos (DOP853, RK45), con el implícito BDF y con
+    2. El mismo vuelo con métodos explícitos (DOP853 y DOPRI5, que en SciPy es "RK45"), con el implícito BDF y con
        LSODA, para seis tolerancias: pasos, evaluaciones de las derivadas, tiempo de
        cómputo y diferencia con una solución de referencia (trabajo contra precisión).
        El paso se deja al control de error, con un tope amplio de 1 s. (El tope hace
@@ -35,7 +35,7 @@ TOLERANCIAS = [(10.0 ** -k, 10.0 ** -(k + 3)) for k in range(3, 9)]     # (rtol,
 TOPE = 1.0                      # s: paso máximo de las corridas con paso controlado por el error
 MALLA = np.arange(0.5, 80.01, 0.5)   # instantes comunes para medir el error de posición (s)
 PASOS_FIJOS = {"RK4": (0.1, 0.05, 0.02, 0.01), "Euler": (0.05, 0.02, 0.01, 0.005)}
-METODOS = ["DOP853", "RK45", "LSODA", "BDF"]
+METODOS = ["DOP853", "DOPRI5", "LSODA", "BDF"]
 
 
 def resumen_vuelo(sol):
@@ -160,7 +160,7 @@ if __name__ == "__main__":
                           error_apogeo_m=abs(m["apogeo"] - r["apogeo"]), error_t_impacto_s=abs(m["t_impacto"] - r["t_impacto"]),
                           error_dist_impacto_m=abs(m["dist_impacto"] - r["dist_impacto"])))
 
-    for nombre in ("DOP853", "RK45"):
+    for nombre in ("DOP853", "DOPRI5"):
         anotar(nombre, "paso máximo 0.01 s", 1e-3, integrar(vuelo, estado0, metodo=nombre, rtol=1e-3, atol=1e-6, paso_max=0.01, densa=True))
     for nombre, pasos in PASOS_FIJOS.items():
         for dt in pasos:

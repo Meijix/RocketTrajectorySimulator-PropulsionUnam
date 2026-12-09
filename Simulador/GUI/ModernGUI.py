@@ -572,8 +572,11 @@ class SimulationEnvironmentTab(customtkinter.CTkScrollableFrame):
         frame = self.create_frame("Simulación:", row, column)
         self.campo(frame, "sim_max_time", "Tiempo Máximo (s):", 1)   # la simulación termina antes si hay impacto
         self.campo(frame, "sim_time_step", "Paso de Tiempo (s):", 2)
+        # El menú muestra el nombre del método ("DOPRI5 · Dormand-Prince 5(4)"); get_params lo
+        # convierte a la clave que usa el simulador ("RK45")
         self.create_labeled_widget(frame, "option", "integrator", "Método Integración:",
-                                   backend.PARAMS_XITLE["integrator"], 3, backend.INTEGRADORES)
+                                   backend.etiqueta(backend.PARAMS_XITLE["integrator"]), 3,
+                                   [backend.etiqueta(clave) for clave in backend.INTEGRADORES], width=230)
         self.campo(frame, "load_gust", "Ráfaga de diseño (m/s):", 5)
         self.create_labeled_widget(frame, "option", "recovery", "Recuperación:",
                                    backend.PARAMS_XITLE["recovery"], 4, backend.RECUPERACION, width=230)
@@ -587,6 +590,8 @@ class SimulationEnvironmentTab(customtkinter.CTkScrollableFrame):
                 params[name] = float(val)
             except (ValueError, TypeError):
                 params[name] = val
+        if "integrator" in params:
+            params["integrator"] = backend.clave_integrador(params["integrator"])
         return params
 
 
@@ -1239,7 +1244,10 @@ class App(customtkinter.CTk):
                 if name not in params: continue
                 if isinstance(widget, customtkinter.CTkEntry): widget.delete(0, "end"); widget.insert(0, str(params[name]))
                 elif isinstance(widget, customtkinter.CTkOptionMenu):
-                    if params[name] in widget.cget("values"): widget.set(params[name])
+                    valor = params[name]
+                    if name == "integrator" and backend.clave_integrador(valor) in backend.INTEGRADORES:
+                        valor = backend.etiqueta(backend.clave_integrador(valor))
+                    if valor in widget.cget("values"): widget.set(valor)
             self.update_status(f"Configuración cargada desde {os.path.basename(filepath)}")
             for data_type in ["thrust", "drag", "mass"]:
                 if data_type in params and os.path.exists(params[data_type]):

@@ -30,10 +30,16 @@ from Paquetes.utils.geografia import a_geograficas, direccion_viento_simulador, 
 from Simulador.GUI import mapa
 from Simulador.src import dia_de_vuelo
 
-# Todos los métodos del catálogo; RK45 (Dormand-Prince 5(4)) primero porque es el que se usa por
-# defecto: es el más económico y robusto en el vuelo completo (ver articulo_boletin/rigidez.py)
+# Todos los métodos del catálogo, por su clave; el que se usa por defecto va primero. "RK45" es la
+# clave de SciPy para Dormand-Prince 5(4) (DOPRI5), no Runge-Kutta-Fehlberg (ver articulo_boletin/rigidez.py)
 INTEGRADOR_POR_DEFECTO = "RK45"
 INTEGRADORES = [INTEGRADOR_POR_DEFECTO] + [clave for clave in CLAVES_VUELO if clave != INTEGRADOR_POR_DEFECTO]
+
+
+def clave_integrador(valor):
+    """Clave de un integrador a partir de su clave o del texto que muestra la interfaz
+    ("DOPRI5 · Dormand-Prince 5(4)" -> "RK45"). Si no lo reconoce, devuelve el valor tal cual."""
+    return next((clave for clave in INTEGRADORES if valor in (clave, etiqueta(clave))), valor)
 RECUPERACION = ["Vuelo libre (sin paracaídas)", "Paracaídas drogue en el apogeo", "Dos etapas: drogue en el apogeo y principal"]
 VIENTOS = ["Perfil del día del vuelo (22-jun-2024)", "Constante (campos de abajo)"]
 # Materiales para la comprobación de resistencia: nombre visible -> clave en Archivos/estructura_xitle.json

@@ -19,18 +19,20 @@ impacto.direction = -1
 
 
 def test_el_catalogo_tiene_los_nueve_metodos():
-    assert list(METODOS) == ["Euler", "RK2", "RK4", "RKF45", "RK23", "RK45", "DOP853", "BDF", "LSODA"]
+    assert list(METODOS) == ["Euler", "RK2", "RK4", "RKF45", "RK23", "DOPRI5", "DOP853", "BDF", "LSODA"]
     assert FIJOS == ["Euler", "RK2", "RK4"]
-    assert ADAPTATIVOS == ["RKF45", "RK23", "RK45", "DOP853", "BDF", "LSODA"]
+    assert ADAPTATIVOS == ["RKF45", "RK23", "DOPRI5", "DOP853", "BDF", "LSODA"]
 
 
 def test_los_nombres_teoricos_son_los_correctos():
-    assert METODOS["RK45"].nombre == "Dormand-Prince 5(4)"        # el RK45 de SciPy no es Fehlberg
+    assert METODOS["DOPRI5"].nombre == "Dormand-Prince 5(4)"      # el RK45 de SciPy no es Fehlberg
+    assert METODOS["DOPRI5"].clave == "RK45"                       # pero se elige con esa clave
+    assert metodo("RK45") is METODOS["DOPRI5"]
     assert METODOS["RKF45"].nombre == "Runge-Kutta-Fehlberg 4(5)"
     assert METODOS["RKF45"].origen == "propio"
     assert METODOS["RK23"].nombre == "Bogacki-Shampine 3(2)"
     assert metodo("RungeKutta4") is METODOS["RK4"]
-    assert etiqueta("RK45") == "RK45 · Dormand-Prince 5(4)"
+    assert etiqueta("RK45") == "DOPRI5 · Dormand-Prince 5(4)"
 
 
 def test_el_simulador_y_la_gui_ofrecen_los_mismos_metodos():

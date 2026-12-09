@@ -496,7 +496,8 @@ class Vuelo:
         del integrador:
           - metodos propios (Euler, RungeKutta2, RungeKutta4, RKF45): es el paso de integracion
             (en RKF45, el paso inicial y el maximo);
-          - metodos de SciPy (RK45, RK23, DOP853, LSODA, BDF): es solo el primer paso; despues
+          - metodos de SciPy (RK45, RK23, DOP853, LSODA, BDF; ojo: la clave RK45 es Dormand-Prince 5(4),
+            no Runge-Kutta-Fehlberg): es solo el primer paso; despues
             el paso lo decide el control de error (self.rtol, self.atol, self.paso_maximo).
             En BDF, que no es robusto con el paso libre, dt es ademas el paso maximo.
         """

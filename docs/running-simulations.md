@@ -22,7 +22,7 @@ python -m Simulador.src.VueloParacaidas   # drogue parachute at apogee
 | `dt` | 0.01 | step in seconds for my integrators; for the SciPy methods it is only the first step, and the error control sets the rest |
 | `t_max` | 400 | time limit in seconds |
 | `dt_out` | equal to `dt` | interval between saved points |
-| `integrador_actual` | `RK45` | integrator key |
+| `integrador_actual` | `RK45` | integrator key (`RK45` is SciPy's key for Dormand-Prince 5(4), not Runge-Kutta-Fehlberg) |
 
 To change the integrator, set `integrador_actual` to any key from the [catalog](integrators.md#catalog). To use a constant wind, replace `viento_actual` with a `Viento` built by hand. A commented line in the file shows an example. To use the sea level standard atmosphere, set `atmosfera_actual = atmosfera()`.
 
@@ -57,7 +57,7 @@ To simulate a different rocket, copy this file, change the components and import
 
 [VueloParacaidas.py](../Simulador/src/VueloParacaidas.py) does the same with a parachute of Cd 1.2 and area 0.802 m² that opens at apogee.
 
-Both print the run time. A free flight with RK45 takes a few seconds.
+Both print the run time. A free flight with Dormand-Prince 5(4) takes a few seconds.
 
 ## Output files
 
