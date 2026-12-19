@@ -14,6 +14,45 @@ Mi tesis completa está en el repositorio: [Tesis_UNAM_NataliaMejBau_COMPLETAFIN
 - Simula la recuperación: vuelo libre, un drogue en el apogeo, o dos etapas (drogue en el apogeo y paracaídas principal a baja altura).
 - Deja elegir el integrador: Euler, RK2, RK4 y Runge-Kutta-Fehlberg, que programé yo, o los de SciPy (Bogacki-Shampine 3(2), Dormand-Prince 5(4) y 8(5,3), LSODA y BDF).
 - Tiene una interfaz gráfica para cambiar el cohete y las condiciones de lanzamiento sin tocar el código, y scripts para graficar, animar y comparar contra los datos del vuelo real.
+- Trae los experimentos con los que elegí el integrador y comparé el modelo con el vuelo real y con OpenRocket (`articulo_boletin/`).
+
+## Cómo lo hace
+
+Un vuelo se calcula en seis pasos. Las secciones de más abajo y las páginas de [docs/](./docs/README.md) dan el detalle de cada uno.
+
+1. **Armar el cohete.** Cada pieza calcula su masa, su centro de gravedad, su momento de inercia y, con las fórmulas de Barrowman, su centro de presión y su coeficiente de fuerza normal. El cohete suma las piezas y lee tres tablas: empuje contra tiempo, Cd contra Mach y masa del motor.
+2. **Fijar el entorno.** La atmósfera estándar se ajusta a la altitud del sitio y a la temperatura y la presión del día. El viento es un perfil con la altura más ráfagas.
+3. **Plantear las ecuaciones.** El estado tiene ocho números: la posición (x, y, z), la velocidad (vx, vy, vz), el ángulo de cabeceo θ y la velocidad angular ω. Una sola función, `Vuelo.fun_derivs`, da su derivada: actualiza la masa, resta el viento a la velocidad, suma el empuje, el arrastre, la fuerza normal y la gravedad, y calcula el momento alrededor del centro de gravedad. El resultado es un sistema de ocho ecuaciones diferenciales ordinarias.
+4. **Integrar.** Uno de los nueve métodos avanza el estado desde el reposo en el riel hasta el impacto. En el camino se detectan el apogeo, donde se abre el drogue, y el paso por la altura del paracaídas principal.
+5. **Calcular lo demás con la trayectoria.** Las fuerzas, el Mach, el ángulo de ataque y el margen estático de cada instante, la latitud y la longitud de cada punto, las cargas a lo largo del fuselaje, el pandeo y el flameo.
+6. **Mostrar o guardar.** La interfaz dibuja las gráficas y el mapa. Los scripts escriben archivos CSV y JSON.
+
+Para saber cuánto confiar en el resultado hay cuatro comprobaciones: las pruebas automáticas, tres problemas con solución conocida para los integradores, la comparación de los nueve métodos contra una solución de referencia en el vuelo completo y la comparación con el vuelo real del Xitle II.
+
+## Por qué
+
+Propulsión UNAM diseña, construye y vuela cohetes híbridos, y cada lanzamiento representa un esfuerzo grande. Simular el vuelo antes dice si el cohete es estable, qué altura alcanza, qué cargas soporta y dónde cae, sin gastar un lanzamiento en averiguarlo.
+
+Ya hay programas que hacen eso, como OpenRocket o RocketPy. Escribí uno propio por dos razones. La primera es entender qué hay detrás: qué ecuaciones se resuelven, con qué hipótesis y con cuánto error. La segunda es poder cambiarlo: probar otro integrador, otro modelo de viento o de paracaídas, o añadir un cálculo nuevo, como el de las cargas estructurales. La pregunta matemática de mi tesis es qué método numérico conviene para este problema, y para responderla hace falta un simulador en el que el integrador se pueda cambiar y medir.
+
+Cada decisión del modelo y del código tiene su razón:
+
+| Decisión | Razón |
+| --- | --- |
+| Modelo plano, de tres grados de libertad, con deriva lateral | Alcanza para el apogeo, el alcance, la estabilidad en cabeceo y el punto de caída. Deja fuera el giro sobre el eje y la guiñada; pasar a seis grados está pendiente. |
+| La masa, el centro de gravedad y la inercia se actualizan dentro de la función de derivadas | Así todos los integradores ven la masa correcta en cada evaluación, también en las etapas intermedias de un Runge-Kutta. |
+| El propelente se consume en proporción al impulso entregado | La tabla de masa dura 10 s y la curva de empuje 21.6 s. Con la tabla tal cual, la masa dejaría de bajar a los 10 s con el motor todavía encendido. |
+| La atmósfera se ajusta al sitio y al día | Spaceport America está a 1395 m y ese día hubo unos 20 °C más que en la atmósfera estándar. La versión anterior del código suponía el nivel del mar. |
+| Las ráfagas se sortean una vez por segundo y se interpolan | Un integrador evalúa las derivadas varias veces por paso y a veces repite el paso, así que el viento tiene que ser el mismo cada vez que se pregunta por el mismo instante. Con una semilla, además, la corrida se repite igual. |
+| El paracaídas se infla durante un tiempo de llenado | Con apertura instantánea la carga de apertura del principal sale de unos 2230 N; con el inflado, de unos 1700 N. |
+| Un solo catálogo de métodos (`metodos.py`) | El `RK45` de SciPy es Dormand-Prince y no Fehlberg, y las figuras anteriores lo rotulaban solo como RK45. Con el catálogo, un nombre es el mismo método en el simulador, en la interfaz y en las comparaciones. |
+| Dormand-Prince 5(4) por omisión, con el paso decidido por el control de error | El modelo no es rígido, así que basta un método explícito, y este es el más barato con una precisión que sobra. La configuración anterior (DOP853 con paso máximo de 0.01 s) da el mismo apogeo, con 0.06 m de diferencia, y unas veinte veces más evaluaciones. |
+| Primer paso pequeño y paso máximo de 1 s en los métodos de SciPy | En t = 0 el cohete está quieto en el riel y las derivadas valen cero. Sin esa guía un método puede dar un paso enorme y saltarse el encendido del motor; LSODA da uno de 100 s. |
+| Con los métodos de SciPy el vuelo se integra por fases, que terminan en el apogeo y en la altura del paracaídas principal | Cada paracaídas se abre justo en su evento y la integración se reanuda desde ahí. |
+| Todo el cálculo de la interfaz está en `backend.py`, que no usa tkinter | Se puede probar y usar desde un script sin abrir una ventana, y las dos interfaces dan el mismo resultado. |
+| La simulación corre en un proceso aparte | Llamar al simulador desde un hilo de la interfaz no es seguro con Tk, y así la ventana sigue respondiendo. |
+| En las cargas, el arrastre se aplica en la punta de la nariz y se añade una ráfaga de diseño | Son los casos desfavorables: el arrastre en la punta da la mayor compresión de los tramos delanteros, y sin la ráfaga casi no hay flexión que comprobar. |
+| La elevación del riel es de 83° | No quedó registro del ángulo. Es el que reproduce la trayectoria GPS. |
 
 ## Cómo se ve
 
@@ -72,7 +111,7 @@ Hay una segunda interfaz, `PropulsionGUI`, con el estilo de los documentos del e
   </tr>
 </table>
 
-Son capturas de la ventana con el Xitle II, después de simular un vuelo libre con DOP853. En la de Resultados el vuelo está detenido a los 19.8 s y el cohete de la trayectoria muestra el cabeceo de ese instante.
+Son capturas de la ventana con el Xitle II, después de simular un vuelo libre con DOP853. En la de Resultados el vuelo está detenido a los 7.2 s y el cohete de la trayectoria muestra el cabeceo de ese instante.
 
 <p align="center">
   <img src="docs/images/propulsion-grafica-ampliada.png" alt="Ventana con la gráfica del empuje ampliada y la lectura bajo el cursor" width="620"/><br>
@@ -198,7 +237,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests
 ```
 
-Tardan medio minuto. Comparan la atmósfera con la ISA, los integradores con soluciones analíticas y varios vuelos completos entre sí.
+Son 169 y tardan alrededor de un minuto. Comparan la atmósfera con la ISA, los integradores con soluciones analíticas y varios vuelos completos entre sí, y comprueban las cargas estructurales contra vigas con solución conocida, las fórmulas de pandeo y flameo, y que cada parámetro del simulador tenga su campo en la interfaz.
 
 ## El modelo
 
@@ -215,7 +254,7 @@ Las fuerzas son:
 
 La recuperación puede ser en dos etapas. El drogue se abre en el apogeo y el paracaídas principal al bajar por una altura dada sobre el sitio (450 m por defecto); el drogue sigue abierto. Si el apogeo queda por debajo de esa altura, el principal se abre en el apogeo. Para el Xitle II, con el drogue baja a unos 34 m/s y con el principal aterriza a 12 m/s, a los 250 s del despegue.
 
-Los paracaídas no se abren de golpe. El área de arrastre de cada uno crece desde cero durante un tiempo de llenado. Los valores por defecto son los de un paracaídas circular plano de tela maciza: el tiempo de llenado es `t = 8·D/v^0.9` (relación empírica de Knacke, con el diámetro `D` en pies y la velocidad `v` al abrirse en pies por segundo; el programa hace la conversión) y el área crece como `(tiempo/t)^6` (Ludtke), es decir, casi nada al principio y de golpe al final. La constante de llenado se puede cambiar en la interfaz; con 0 la apertura es instantánea. El principal del Xitle II tarda 0.58 s en llenarse y su carga de apertura es de unos 1680 N (5.4 g); con apertura instantánea saldrían 2240 N (7.2 g). El punto y el tiempo de caída casi no cambian. La interfaz muestra esa carga en los resultados.
+Los paracaídas no se abren de golpe. El área de arrastre de cada uno crece desde cero durante un tiempo de llenado. Los valores por defecto son los de un paracaídas circular plano de tela maciza: el tiempo de llenado es `t = 8·D/v^0.9` (relación empírica de Knacke, con el diámetro `D` en pies y la velocidad `v` al abrirse en pies por segundo; el programa hace la conversión) y el área crece como `(tiempo/t)^6` (Ludtke), es decir, casi nada al principio y de golpe al final. La constante de llenado se puede cambiar en la interfaz; con 0 la apertura es instantánea. El principal del Xitle II tarda 0.58 s en llenarse y su carga de apertura es de unos 1700 N (5.5 g); con apertura instantánea saldrían unos 2230 N (7.2 g). El punto y el tiempo de caída casi no cambian. La interfaz muestra esa carga en los resultados.
 
 Mientras el cohete está en el riel no gira y solo puede deslizarse a lo largo de su eje: el riel absorbe las fuerzas laterales y lo sostiene hasta que el empuje vence al peso.
 
@@ -352,11 +391,30 @@ La simulación usa el sitio, la atmósfera y el viento de ese día (vuelo libre,
 | Punto de caída | último GPS en 32.91602°, −106.94135°, a 4553 m del sitio | 32.91678°, −106.94153°, a 4500 m |
 | Velocidad de caída | 273 m/s a 399 m de altura | 285 m/s en el impacto |
 
-La trayectoria sobre el terreno coincide bien: el impacto simulado queda a 86 m del último punto GPS, que todavía estaba en el aire. La elevación del riel se ajustó para eso, así que no es una predicción independiente. El apogeo sale 7.8 % por encima del medido.
+La trayectoria sobre el terreno coincide bien: el impacto simulado queda a 85 m del último punto GPS, que todavía estaba en el aire. La elevación del riel se ajustó para eso, así que no es una predicción independiente. El apogeo sale 7.8 % por encima del medido.
 
-Esa diferencia no viene de la atmósfera ni del integrador. Para igualar el apogeo medido haría falta bajar el empuje un 5 % o subir el arrastre un 25 %, así que lo que hay que revisar es la curva de empuje (es de una prueba estática, no del vuelo), la masa del cohete o la tabla de Cd. Como referencia, OpenRocket da 5955 m.
+Esa diferencia no viene de la atmósfera ni del integrador. Para igualar el apogeo medido haría falta bajar el empuje un 5 % o subir el arrastre un 25 %, así que lo que hay que revisar es la curva de empuje (es de una prueba estática, no del vuelo), la masa del cohete o la tabla de Cd.
 
 Los datos del vuelo están en `Archivos/` y la discusión completa en el capítulo 5 de la tesis. Las cifras de la tesis las obtuve con una versión anterior del código, que suponía atmósfera al nivel del mar, y no coinciden con las de esta tabla.
+
+### Qué se sabe de la diferencia
+
+En `articulo_boletin/` repetí la comparación con la atmósfera y el viento que midió el sistema HALAS en el sitio ese día, en lugar de los datos de modelo, y corrí OpenRocket 24.12 con esas mismas condiciones. Con ellas, la elevación que reproduce la trayectoria GPS es de 82.5°.
+
+| | Apogeo | Diferencia con el medido (6570 m) |
+| --- | --- | --- |
+| Simulador | 7078 m | +7.7 % |
+| Simulador con el empuje reducido 5 % | 6601 m | +0.5 % |
+| OpenRocket | 6132 m | −6.7 % |
+| Simulador con el arrastre de OpenRocket | 6175 m | −6.0 % |
+
+Los dos programas difieren casi solo en el arrastre. Entre Mach 0.3 y 0.9 el coeficiente que calcula OpenRocket es de 30 a 61 % mayor que el de la tabla `Archivos/cdmachXitle.csv`, y con el arrastre de OpenRocket el apogeo del simulador queda a 0.7 % del de OpenRocket.
+
+El vuelo permite decidir entre las dos curvas en una parte del intervalo. Con el motor apagado solo actúan el peso y el arrastre, así que la energía mecánica que pierde el cohete entre dos muestras del GPS es el trabajo del arrastre. En el descenso, con Mach de 0.23 a 0.80, el coeficiente que explica esa pérdida es 0.354. La tabla del simulador da 0.353 en promedio y OpenRocket 0.522. La cifra supone la masa sin propelente del simulador, 31.5 kg, porque lo que mide el vuelo es Cd·A/m.
+
+Por encima de Mach 0.8 el motor estaba encendido y el empuje en vuelo no se midió, así que ahí no se pueden separar el empuje y el arrastre. Lo que queda por explicar está en el quemado: o el motor empujó menos que en la prueba estática, o el arrastre transónico es mayor que el de la tabla.
+
+Los scripts, las tablas y la manera de medir cada cosa están en [articulo_boletin/LEEME.md](./articulo_boletin/LEEME.md). Las exportaciones de OpenRocket que hay en `Archivos/`, de donde salía la cifra de 5955 m que daba antes este README, usaron la atmósfera estándar al nivel del mar y un lanzamiento vertical, y no son comparables con el vuelo.
 
 ## Casos simples
 
@@ -379,25 +437,29 @@ Las imágenes sueltas que hay en esas carpetas son anteriores: solo incluyen sei
 
 ```text
 Paquetes/
-  PaqueteFisica/     cohete, componentes, vuelo, atmósfera, viento, riel
+  PaqueteFisica/     cohete, componentes, vuelo, atmósfera, viento, riel, cargas y resistencia
   PaqueteEDOs/       integradores propios y catálogo de todos los métodos
-  utils/             lectura y guardado de datos, dibujo del cohete
+  utils/             lectura y guardado de datos, coordenadas, dibujo del cohete
 Simulador/
   GUI/               ModernGUI.py y PropulsionGUI.py (interfaces), backend.py (conexión con el simulador)
     propulsion/      módulos de PropulsionGUI: tema, controles, pestañas y ventana
   src/               definición del Xitle II, condiciones iniciales y scripts de vuelo
   Visualizacion/     gráficas y animaciones
-  Resultados/        resultados guardados y comparación con el vuelo real
+  Resultados/        resultados guardados, cargas estructurales y comparación con el vuelo real
   VarParams/         barridos de parámetros
   CasosSimples/      casos de prueba de los integradores
-Archivos/            curvas de empuje, tabla de Cd y datos del vuelo real
+articulo_boletin/    experimentos del artículo: elección del integrador, rigidez, validación y arrastre
+Archivos/            curvas de empuje, tabla de Cd, materiales y datos del vuelo real
 Extras/              scripts sueltos de análisis y prototipos
 tests/               pruebas automáticas
 empaquetado/         receta de PyInstaller para el ejecutable
-docs/                documentación del código, sección por sección
+.github/workflows/   construcción de los ejecutables en GitHub
+docs/                documentación del código, sección por sección, y reporte de diseño
 ```
 
-La documentación de cada sección del código está en [docs/](./docs/README.md) (en inglés). El [reporte de diseño del Xitle II](./docs/reporte-xitle2.md) reúne los números del cohete, su interpretación y la comparación con el vuelo real.
+`Paquetes/` es la biblioteca y no sabe nada de un cohete en particular. `Simulador/` es todo lo que la usa para el Xitle II.
+
+La documentación de cada sección del código está en [docs/](./docs/README.md) (en inglés). El [reporte de diseño del Xitle II](./docs/reporte-xitle2.md) reúne los números del cohete, su interpretación y la comparación con el vuelo real. Los experimentos del artículo tienen su propio [LEEME](./articulo_boletin/LEEME.md).
 
 `Simulador/GUI/GUI.py` es la interfaz anterior. Se conserva como referencia; las que se mantienen son `ModernGUI.py` y `PropulsionGUI.py`, que comparten `backend.py`.
 
