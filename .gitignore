@@ -8,3 +8,11 @@ venv/
 # Ejecutables construidos con PyInstaller
 build/
 dist/
+
+# Video: lo que se genera (render, narración, borradores). Las fuentes sí se versionan
+video/media/
+video/audio/
+video/salida/
+video/revision/
+video/tiempos/
+video/salida_render.log
