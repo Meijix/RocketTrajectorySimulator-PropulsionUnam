@@ -8,9 +8,15 @@ Todos los valores salen del código de este repositorio con
 la configuración por defecto
 (\texttt{Simulador/src/XitleFile.py} y
 \texttt{Simulador/GUI/backend.py}), el sitio y la atmósfera
-del día del vuelo, vuelo libre e integrador DOP853, con la
-semilla de viento 2024. La última sección explica cómo
-repetirlos.
+del día del vuelo, vuelo libre y la semilla de viento 2024.
+El integrador es Dormand-Prince 5(4), el que el simulador
+usa por omisión (su clave es \texttt{RK45}). Las variaciones
+de la tabla de sensibilidad y los vuelos con paracaídas los
+corrí con LSODA. La última sección explica cómo repetirlos.
+
+Las capturas de la interfaz son de otra corrida, con DOP853
+y ráfagas sin semilla. Por eso muestran un apogeo de 7081 m
+y no de 7083 m.
 
 \section{Resumen}\label{resumen}
 
@@ -33,7 +39,7 @@ Masa al despegue y sin propelente & 46.6 kg y 31.5 kg \\
 Impulso total del motor & 21 139 N·s \\
 Margen estático al despegue y al fin del quemado & 2.75 y
 4.22 calibres \\
-Velocidad al salir del riel & 25.3 m/s \\
+Velocidad al salir del riel & 25.2 m/s \\
 Aceleración máxima & 44.9 m/s² (4.6 g) \\
 Velocidad máxima & 343 m/s (Mach 1.01) \\
 Apogeo sobre el sitio & 7083 m a los 41.7 s \\
@@ -70,7 +76,8 @@ Lo que más pesa del análisis:
   \textbf{El simulador da un apogeo 7.8 \% mayor que el
   medido.} La diferencia se acumula toda entre los 5 y los
   15 s de vuelo, durante el quemado. Después de los 20 s la
-  velocidad simulada y la medida coinciden.
+  velocidad simulada y la medida coinciden. OpenRocket, con
+  las condiciones de ese día, queda 6.7 \% por debajo.
 \end{enumerate}
 
 \section{El cohete}\label{el-cohete}
@@ -149,7 +156,7 @@ cambia poco el equilibrio. El grano y la cámara están atrás,
 y al quemarse el grano el centro de gravedad se mueve hacia
 la nariz, de 2.48 a 2.26 m.
 
-El momento de inercia transversal baja de 59.3 a 50.6 kg·m²
+El momento de inercia transversal baja de 59.3 a 50.5 kg·m²
 durante el quemado.
 
 \section{El motor}\label{el-motor}
@@ -292,11 +299,11 @@ porque el diámetro es pequeño.
 \item
   Las aletas no están sobradas. Con tres aletas en lugar de
   cuatro el margen cae a 1.03 calibres. Con 9 cm de
-  envergadura en lugar de 11 cae a 0.63. El tamaño actual es
+  envergadura en lugar de 11 cae a 0.64. El tamaño actual es
   el que se necesita.
 \item
   La carga útil importa. Con 2 kg menos adelante el margen
-  baja a 2.18 calibres. Volar sin carga útil o con una más
+  baja a 2.21 calibres. Volar sin carga útil o con una más
   ligera pide revisar la estabilidad.
 \end{itemize}
 
@@ -351,7 +358,7 @@ Masa (kg)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Salida del riel & 1.05 & 10 & 25.3 & 0.07 & 45.5 \\
+Salida del riel & 1.05 & 10 & 25.2 & 0.07 & 45.5 \\
 Empuje máximo & 2.4 & 77 & 77 & 0.22 & 43.4 \\
 Presión dinámica máxima & 10.1 & 1768 & 342 & 1.01 & 33.2 \\
 Velocidad máxima & 10.4 & 1862 & 343 & 1.01 & 33.0 \\
@@ -375,8 +382,8 @@ domina hasta los 10 s. Después cae por debajo del peso y,
 hacia el final del quemado, también por debajo del arrastre.
 
 \textbf{En el riel.} El cohete recorre los 10 m del riel en
-1.05 s y sale a 25.3 m/s. A esa velocidad las aletas ya
-trabajan. Con un riel de 5 m saldría a 17.6 m/s, que es
+1.05 s y sale a 25.2 m/s. A esa velocidad las aletas ya
+trabajan. Con un riel de 5 m saldría a 17.8 m/s, que es
 justo. El riel de 10 m está bien elegido.
 
 \textbf{Ascenso con motor.} La aceleración máxima es de 44.9
@@ -407,10 +414,10 @@ superficie, el cohete vuela casi alineado con el aire.
 \centering
 \pandocbounded{\includegraphics[keepaspectratio,alt={La
 pestaña Resultados de la interfaz, con el vuelo detenido a
-los 19.8
+los 7.2
 s}]{figuras/propulsion-pestana-resultados.png}}
 \caption{La pestaña Resultados de la interfaz, con el vuelo
-detenido a los 19.8 s}
+detenido a los 7.2 s}
 \end{figure}
 
 \textbf{Efecto de la altitud del sitio.} El sitio está a
@@ -444,20 +451,20 @@ Distancia de caída (m)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Caso base & 7082 & & 4500 \\
-Empuje −5 \% & 6592 & −490 & 4340 \\
-Empuje +5 \% & 7389 & +307 & 4551 \\
-Arrastre +10 \% & 6890 & −192 & 4310 \\
+Caso base & 7083 & & 4500 \\
+Empuje −5 \% & 6592 & −490 & 4339 \\
+Empuje +5 \% & 7389 & +306 & 4551 \\
+Arrastre +10 \% & 6890 & −193 & 4310 \\
 Arrastre +25 \% & 6608 & −474 & 4046 \\
-Arrastre −10 \% & 7288 & +206 & 4708 \\
-Carga útil +2 kg & 6715 & −367 & 4479 \\
-Carga útil −2 kg & 7295 & +213 & 4401 \\
-Riel a 80° & 6808 & −274 & 6154 \\
+Arrastre −10 \% & 7288 & +205 & 4708 \\
+Carga útil +2 kg & 6715 & −368 & 4479 \\
+Carga útil −2 kg & 7295 & +212 & 4400 \\
+Riel a 80° & 6808 & −275 & 6154 \\
 Riel a 85° & 7218 & +136 & 3290 \\
-Riel a 87° & 7312 & +230 & 2004 \\
-Riel a 90° & 7369 & +287 & 68 \\
-Viento de 8 m/s cruzado & 7110 & +28 & 4424 \\
-Viento de 8 m/s de frente & 6279 & −803 & 7673 \\
+Riel a 87° & 7312 & +229 & 2004 \\
+Riel a 90° & 7369 & +286 & 68 \\
+Viento de 8 m/s cruzado & 7110 & +27 & 4424 \\
+Viento de 8 m/s de frente & 6279 & −804 & 7673 \\
 \end{longtable}
 }
 
@@ -485,7 +492,7 @@ vez}]{figuras/sensibilidad.png}}
 \item
   \textbf{El ángulo del riel casi no cambia el apogeo y
   cambia mucho dónde cae.} Entre 83° y 87° el apogeo sube
-  230 m y la caída se acerca de 4.5 a 2.0 km. El ángulo se
+  229 m y la caída se acerca de 4.5 a 2.0 km. El ángulo se
   elige por la zona de recuperación.
 \item
   \textbf{El viento de frente es el peor caso.} El cohete
@@ -520,7 +527,7 @@ Tiempo de vuelo & 83 s & 228 s & 249 s \\
 Distancia de caída & 4500 m & 2391 m & 2395 m \\
 Fuerza de apertura del drogue & & 628 N (2.0 g) & 628 N (2.0
 g) \\
-Fuerza de apertura del principal & & & 1687 N (5.5 g) \\
+Fuerza de apertura del principal & & & 1700 N (5.5 g) \\
 \end{longtable}
 }
 
@@ -555,9 +562,9 @@ aterrizaje.
   diámetro con el mismo coeficiente.
 \item
   \textbf{La apertura del principal es la carga más fuerte
-  de la recuperación.} Son 1687 N, 5.5 veces el peso del
-  cohete. Los herrajes y las cuerdas deben soportarla con
-  margen.
+  de la recuperación.} Son unos 1700 N, 5.5 veces el peso
+  del cohete. Los herrajes y las cuerdas deben soportarla
+  con margen.
 \item
   \textbf{El drogue acerca el punto de caída.} Con
   paracaídas el cohete cae a 2.4 km del sitio y sin él a 4.5
@@ -568,7 +575,10 @@ aterrizaje.
 \end{itemize}
 
 Las fuerzas de apertura dependen de la constante de llenado
-de cada paracaídas, que es un valor supuesto.
+de cada paracaídas, que es un valor supuesto. La del
+principal es un pico de medio segundo y cambia unos 20 N
+según el integrador, de 1684 N con DOP853 a 1702 N con
+LSODA. Por eso la doy redondeada.
 
 \section{Análisis
 estructural}\label{anuxe1lisis-estructural}
@@ -667,7 +677,7 @@ Momento máximo (N·m)
 \bottomrule\noalign{}
 \endlastfoot
 Salida del riel & 1.05 & 324 & 0.07 & 1968 & 0.0 \\
-Empuje máximo & 2.4 & 3007 & 0.22 & 2387 & 2.6 \\
+Empuje máximo & 2.4 & 3008 & 0.22 & 2387 & 2.6 \\
 Momento máximo con el viento del día & 5.5 & 19 473 & 0.58 &
 1887 & 4.6 \\
 Presión dinámica máxima & 10.1 & 50 028 & 1.01 & 939 &
@@ -985,7 +995,7 @@ Evento & Fuerza & En veces el peso \\
 \bottomrule\noalign{}
 \endlastfoot
 Apertura del drogue en el apogeo & 628 N & 2.0 \\
-Apertura del principal a 450 m & 1687 N & 5.5 \\
+Apertura del principal a 450 m & 1700 N & 5.5 \\
 Empuje máximo, como referencia & 2390 N & 5.2 \\
 \end{longtable}
 }
@@ -998,9 +1008,9 @@ jala y lo pone en tracción.
 Repartida en la pared del tubo de recuperación, esa fuerza
 da solo 2.4 MPa. El tubo no es el problema. La carga entra
 por un punto, el herraje donde se amarra la cuerda, y ahí se
-concentra. Lo que hay que dimensionar con esos 1687 N son el
+concentra. Lo que hay que dimensionar con esos 1700 N son el
 herraje, su unión al fuselaje, la cuerda y las costuras del
-paracaídas. Con el factor de seguridad de 1.5 son 2530 N.
+paracaídas. Con el factor de seguridad de 1.5 son 2550 N.
 
 Estas fuerzas dependen de la constante de llenado de cada
 paracaídas, que es un valor supuesto. Un paracaídas que se
@@ -1194,6 +1204,11 @@ mediciones en la plataforma. El ángulo del riel no quedó
 registrado. Los 83° son el valor que reproduce la
 trayectoria GPS.
 
+Hay además un perfil de atmósfera y viento medido en el
+sitio ese día por el sistema HALAS. La comparación con ese
+perfil está más abajo, en la sección sobre las condiciones
+medidas y OpenRocket, y da casi lo mismo.
+
 \subsection{Simulación contra
 medición}\label{simulaciuxf3n-contra-mediciuxf3n}
 
@@ -1228,13 +1243,13 @@ Distancia horizontal en el apogeo & 2532 m & 2471 m \\
 Rumbo & 220° & 221° \\
 Velocidad al pasar por 399 m de altura & 273 m/s & 283
 m/s \\
-Punto final & 4553 m del sitio (aún en el aire) & 4499 m
+Punto final & 4553 m del sitio (aún en el aire) & 4500 m
 (impacto) \\
 \end{longtable}
 }
 
 La trayectoria sobre el terreno coincide. El impacto
-simulado queda a 86 m del último punto GPS. No es una
+simulado queda a 85 m del último punto GPS. No es una
 predicción independiente, porque el ángulo del riel se
 ajustó para eso.
 
@@ -1304,15 +1319,16 @@ la diferencia de altura entre ambas}
   apogeo ya existía a los 20 s.
 \item
   La diferencia nace entre los 5 y los 15 s. En el simulador
-  la velocidad máxima llega a los 10.2 s y es de 335 m/s. En
-  el vuelo llegó a los 14 s y fue de 282 m/s.
+  la velocidad vertical máxima llega a los 10.3 s y es de
+  335 m/s. En el vuelo llegó a los 14 s y fue de 282 m/s.
 \end{itemize}
 
 \textbf{Interpretación.} El modelo del vuelo sin motor es
 bueno. Si el arrastre estuviera mal, las velocidades se
 separarían durante el ascenso libre y la caída, y no lo
-hacen. Eso descarta a la tabla de arrastre y a la atmósfera
-como causa principal.
+hacen. Eso descarta a la atmósfera y a la tabla de arrastre
+en el intervalo de esos tramos, que va de Mach 0.2 a Mach
+0.8.
 
 El problema está en el quemado. En vuelo, el cohete aceleró
 menos entre los 5 y los 10 s y siguió acelerando hasta los
@@ -1325,6 +1341,13 @@ velocidad final, que es justo lo que muestran los datos.
 Esto es consistente con la tabla de sensibilidad. Bajar el
 empuje 5 \% deja el apogeo en 6592 m, a 19 m del medido.
 
+Hay otra explicación que estos datos no descartan. El cohete
+pasó de Mach 0.8 con el motor encendido, y en ese tramo la
+tabla de arrastre no se puede comprobar. Un arrastre mayor
+que el de la tabla cerca de Mach 1 también lo habría
+frenado, aunque no explica que siguiera acelerando hasta los
+14 s.
+
 \textbf{Cautelas.} El GPS da un punto por segundo, así que
 el instante del despegue tiene una incertidumbre de
 alrededor de un segundo. La velocidad que reporta un GPS
@@ -1333,8 +1356,71 @@ cosas afectan la comparación en los primeros segundos. No
 afectan lo que pasa después de los 20 s, que es la parte más
 firme del análisis.
 
-Como referencia, OpenRocket da 5955 m para el mismo cohete,
-9 \% por debajo de lo medido.
+\subsection{Con las condiciones medidas y con
+OpenRocket}\label{con-las-condiciones-medidas-y-con-openrocket}
+
+Después de escribir este reporte repetí la comparación de
+dos maneras. Los scripts y las tablas están en la carpeta
+\texttt{articulo\_boletin/} del repositorio.
+
+\textbf{Con la atmósfera y el viento medidos.} El sistema
+HALAS midió en el sitio el perfil de temperatura, presión y
+viento unas dos horas antes del despegue. Con ese perfil en
+lugar de los datos de modelo, la elevación que reproduce la
+trayectoria GPS es de 82.5° y el apogeo simulado es de 7078
+m, 5 m menos que con las condiciones del resto de este
+reporte. En esa comparación la altura se cuenta desde la
+posición del cohete en la plataforma, y el apogeo medido
+queda en 6570 m. La diferencia es de 7.7 \%, casi la misma
+que antes.
+
+\textbf{OpenRocket.} La cifra de OpenRocket que daba la
+primera versión de este reporte, 5955 m, venía de una
+corrida al nivel del mar, con atmósfera estándar y
+lanzamiento vertical. No se podía comparar con el vuelo. Con
+OpenRocket 24.12 y las condiciones medidas ese día, el mismo
+diseño llega a 6132 m.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+& Apogeo (m) & Diferencia con el medido \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Medido (GPS) & 6570 & \\
+Simulador & 7078 & +7.7 \% \\
+Simulador con el empuje reducido 5 \% & 6601 & +0.5 \% \\
+OpenRocket & 6132 & −6.7 \% \\
+Simulador con el arrastre de OpenRocket & 6175 & −6.0 \% \\
+\end{longtable}
+}
+
+Los dos programas difieren casi solo en el arrastre. Entre
+Mach 0.3 y 0.9 el coeficiente que calcula OpenRocket es de
+30 a 61 \% mayor que el de la tabla que usa el simulador.
+Con el arrastre de OpenRocket, el apogeo del simulador queda
+a 0.7 \% del de OpenRocket.
+
+\textbf{Cuál de las dos curvas de arrastre acierta.} Con el
+motor apagado solo actúan el peso y el arrastre, así que la
+energía mecánica que pierde el cohete entre dos muestras del
+GPS es el trabajo del arrastre. En el descenso, con Mach de
+0.23 a 0.80, el coeficiente que explica esa pérdida es
+0.354. La tabla del simulador da 0.353 en promedio y
+OpenRocket 0.522. Es la conclusión de la sección anterior,
+ahora con un número: por debajo de Mach 0.8 la tabla del
+simulador coincide con el vuelo. La cifra supone la masa sin
+propelente del modelo, 31.5 kg, porque lo que mide el vuelo
+es el cociente entre el arrastre y la masa.
+
+Por encima de Mach 0.8 no hay prueba. El motor estaba
+encendido y el empuje en vuelo no se midió, así que ahí no
+se pueden separar el empuje y el arrastre. Lo que falta por
+explicar está en el quemado: o el motor empujó menos que en
+la prueba estática, o el arrastre cerca de Mach 1 es mayor
+que el de la tabla.
 
 \subsection{Qué dejó el
 vuelo}\label{quuxe9-dejuxf3-el-vuelo}
@@ -1350,8 +1436,13 @@ vuelo}\label{quuxe9-dejuxf3-el-vuelo}
 \item
   La recuperación falló y el cohete se perdió.
 \item
-  El motor en vuelo no se comportó igual que en la prueba
-  estática.
+  Durante el quemado el cohete aceleró menos de lo que
+  predice el modelo. O el motor no se comportó igual que en
+  la prueba estática, o el arrastre cerca de Mach 1 es mayor
+  que el de la tabla.
+\item
+  En el vuelo sin motor, por debajo de Mach 0.8, el arrastre
+  medido coincide con el de la tabla del simulador.
 \end{itemize}
 
 \section{Qué dice todo esto del
@@ -1392,7 +1483,8 @@ diseño}\label{quuxe9-dice-todo-esto-del-diseuxf1o}
   \textbf{El motor.} La cola de 11 s no aporta, y el empuje
   en vuelo parece distinto al de la prueba estática. Medir
   la presión de cámara o el empuje en vuelo cerraría la
-  duda.
+  duda, y dejaría comprobar también el arrastre por encima
+  de Mach 0.8.
 \item
   \textbf{El paso por Mach 1.} El cohete vuela en la zona de
   mayor arrastre y donde el modelo de estabilidad es menos
@@ -1404,7 +1496,7 @@ diseño}\label{quuxe9-dice-todo-esto-del-diseuxf1o}
   más pesada. Cada kilogramo vale unos 150 m de apogeo.
 \item
   \textbf{Los herrajes de la recuperación.} Deben soportar
-  1687 N de apertura, 2530 N con el factor de seguridad.
+  1700 N de apertura, 2550 N con el factor de seguridad.
 \end{enumerate}
 
 \textbf{Lo que hay que medir para confiar más en estos
@@ -1448,6 +1540,10 @@ análisis}\label{luxedmites-de-este-anuxe1lisis}
   llenado de los paracaídas son valores supuestos.
 \item
   El viento y la temperatura del día son datos de modelo.
+  Con el perfil medido por HALAS el apogeo cambia 5 m.
+\item
+  La tabla de arrastre solo está comprobada con el vuelo
+  entre Mach 0.2 y 0.8.
 \end{itemize}
 
 \section{Cómo repetir los
@@ -1492,6 +1588,14 @@ hay que importar un CSV con la columna escalada. Los datos
 medidos están en \texttt{Archivos/DatosVuelo/}, y las
 condiciones del día en
 \texttt{condiciones\_2024-06-22.json}.
+
+La comparación con las condiciones medidas por HALAS y con
+OpenRocket se repite con
+\texttt{python\ -m\ articulo\_boletin.validacion}, y el
+balance de energía del arrastre con
+\texttt{python\ -m\ articulo\_boletin.arrastre}. El archivo
+\texttt{articulo\_boletin/LEEME.md} explica cómo se mide
+cada cosa.
 
 Usé la semilla de viento 2024. Con la semilla vacía las
 ráfagas cambian en cada corrida y el apogeo varía unas

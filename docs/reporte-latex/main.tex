@@ -16,6 +16,11 @@
 \usepackage{enumitem}
 \usepackage{newunicodechar}
 \usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox,needspace}
+
+% Un título no se queda solo al pie de la página cuando lo que sigue es una tabla o una figura
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{7\baselineskip}}{}{}
 
 % Caracteres que la fuente no trae
 \newunicodechar{₂}{\textsubscript{2}}
@@ -67,7 +72,7 @@
   \vspace{0.3cm}
   {\large Facultad de Ciencias, UNAM\par}
   \vspace{0.3cm}
-  {\large Noviembre de 2026\par}
+  {\large Noviembre de 2026, revisado en diciembre de 2026\par}
 \end{titlepage}
 
 \tableofcontents
