@@ -16,3 +16,6 @@ video/salida/
 video/revision/
 video/tiempos/
 video/salida_render.log
+
+# Salidas sueltas de sesiones de trabajo (borradores, figuras de prueba)
+Claude outputs/
