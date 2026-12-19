@@ -72,7 +72,7 @@ Two entries of the summary hold the structural results. `resumen["cargas"]` is t
 
 ## PropulsionGUI
 
-This interface uses the colors of the team. The background is black, the text is white, and yellow marks the main action and the current selection. Green, blue and red identify external parts, internal parts and propellants.
+This interface uses the look of the team documents and has a dark mode and a light mode. In dark mode the background is black, the text is light gray and orange is the accent. In light mode the background is white, the text is nearly black and the orange is darker so it reads on white. Orange marks the main action and the current selection. Green, blue and red identify external parts, internal parts and propellants. Titles are in capitals with a geometric typeface.
 
 ![Rocket tab of PropulsionGUI](images/propulsion-pestana-cohete.png)
 
@@ -82,11 +82,14 @@ This interface uses the colors of the team. The background is black, the text is
 
 | Module | Contents |
 | --- | --- |
-| [tema.py](../Simulador/GUI/propulsion/tema.py) | the `Tema` color class, font selection and text conversions |
+| [tema.py](../Simulador/GUI/propulsion/tema.py) | the two palettes, the `Tema` class with the colors in use, font selection and text conversions |
 | [widgets.py](../Simulador/GUI/propulsion/widgets.py) | builders for buttons, fields, sliders, cards and matplotlib figures |
 | [componentes.py](../Simulador/GUI/propulsion/componentes.py) | the fields of each rocket part |
 | [esquema.py](../Simulador/GUI/propulsion/esquema.py) | the rocket drawing |
+| [graficas.py](../Simulador/GUI/propulsion/graficas.py) | the series the results can plot and their time cursors |
+| [ventana_grafica.py](../Simulador/GUI/propulsion/ventana_grafica.py) | the window that shows one plot enlarged |
 | `pestana_*.py` | one tab per file |
+| `recursos/` | the logo for each mode and the window icon |
 | [app.py](../Simulador/GUI/propulsion/app.py) | the main window, the shared parameters, the simulation run and the configuration files |
 
 ### Shared parameters
@@ -94,6 +97,12 @@ This interface uses the colors of the team. The background is black, the text is
 `App.vars` holds one `tk.StringVar` per parameter, with the names of `backend.PARAMS_XITLE`. Every field, slider and menu is bound to one of those variables. The tabs keep no copy of the rocket. They read the variables, and `App.parametros()` turns them into the dictionary the backend expects.
 
 `App.rutas` holds the paths of the three data tables under the keys `thrust`, `drag` and `mass`.
+
+### Dark and light modes
+
+`PALETAS` in [tema.py](../Simulador/GUI/propulsion/tema.py) has one set of colors per mode, and `aplicar(modo)` copies one of them into the attributes of `Tema`, which every widget reads when it is created. The button in the header calls `App.cambiar_modo`. It destroys the header, the tabs and the bottom bar, applies the other palette and builds them again. Nothing typed is lost, because the values live in `App.vars` and not in the widgets. The last result, the selected tab and the selected part are restored too.
+
+The choice is saved in `~/.propulsion_unam_gui.json` and read at the next start. Without that file the interface opens in dark mode.
 
 ### Live update
 
@@ -113,12 +122,12 @@ A test checks that every backend parameter has a field. If a parameter is added 
 
 | Tab | Class | What it adds to the earlier interface |
 | --- | --- | --- |
-| Cohete | `PestanaCohete` | a part list, a drawing where a click selects a part, and cards with mass, CG, CP and margin that follow the fields |
+| Cohete | `PestanaCohete` | a part list, a drawing where a click selects a part, cards with mass, CG, CP and margin that follow the fields, and a button that restores the Xitle II values |
 | Tablas de Datos | `PestanaTablas` | one card per table and a warning when the mass table and the thrust curve have different durations |
 | Simulación | `PestanaSimulacion` | a map of the site, a compass with the rail and the wind, sliders, and a checklist that says whether the run can start |
 | Análisis (CG-CP) | `PestanaAnalisis` | a switch between liftoff and empty tanks, and a bar with the unstable, marginal and stable ranges |
 | Resultados | `PestanaResultados` | cards with the flight figures, a time cursor shared by the six plots, playback, and a larger window for any plot |
-| Mapa | `PestanaMapa` | switches that show or hide the simulated track and the GPS track |
+| Mapa | `PestanaMapa` | a map that fills its panel, with labels on the site, apogee and impact, a scale bar and a north arrow, and switches that show or hide the simulated track and the GPS track |
 | Cargas | `PestanaCargas` | cards with the largest compression and bending moment, the buckling margin, the fin flutter speed and the parachute opening load, in green or red depending on whether the check passes |
 
 ![Results tab of PropulsionGUI](images/propulsion-pestana-resultados.png)
@@ -149,7 +158,7 @@ A double click on a plot opens `VentanaGrafica`, defined in [ventana_grafica.py]
 
 ![Enlarged plot window](images/propulsion-grafica-ampliada.png)
 
-The rocket drawing is a matplotlib figure. `dibujar_cohete` gives every patch the key of its part, and the tab finds the patch under a click to select that part. Internal parts and propellants are drawn as a band along the axis, above the tubes, so both can be clicked.
+The rocket drawing is a matplotlib figure laid out like a technical drawing: the outer profile with the nose of the chosen shape, the internal parts in dashed lines, the rocket axis, and the CG and CP symbols with the static margin between them. The vertical axis is stretched 3.4 times so that a rocket 28 times longer than it is wide can be read. `dibujar_cohete` gives every patch the key of its part, and the tab finds the patch under a click to select that part.
 
 The site map in the Simulación tab uses `mapa.descargar_mosaico` in a background thread and draws the tiles with matplotlib. It does not depend on `tkintermapview`, so it works with Tk 9.
 
@@ -161,7 +170,7 @@ The Simulación tab is a scrollable frame because it has the most fields. The ot
 
 ### Standalone executable
 
-[empaquetado/PropulsionGUI.spec](../empaquetado/PropulsionGUI.spec) is the PyInstaller recipe. It bundles the interface, the Python runtime and the six data files the interface reads at startup, placed at the same relative paths as in the repository. The modules find them through `RAIZ`, which inside the bundle resolves to the folder PyInstaller unpacks.
+[empaquetado/PropulsionGUI.spec](../empaquetado/PropulsionGUI.spec) is the PyInstaller recipe. It bundles the interface, the Python runtime and the files the interface reads at startup, placed at the same relative paths as in the repository: the three tables of the Xitle II, the materials file, the conditions of the flight day, the GPS log, the two logos and the icon. It leaves out installed packages the interface does not use, such as `tkintermapview` and `seaborn`. The modules find them through `RAIZ`, which inside the bundle resolves to the folder PyInstaller unpacks.
 
 The build is a folder and not a single file. The simulation starts a new process on every run, and a single-file build would unpack itself each time.
 
@@ -171,11 +180,11 @@ PyInstaller builds only for the system it runs on. The workflow in `.github/work
 
 ### Fonts
 
-The interface looks for Lexend and falls back to Avenir Next, Helvetica Neue or Segoe UI. Numbers use JetBrains Mono, Menlo, Consolas or DejaVu Sans Mono. It picks the first family installed on the system.
+Titles look for Century Gothic and fall back to Poppins, Futura, Avenir Next or Segoe UI. Text looks for Inter and falls back to Avenir Next, Helvetica Neue or Segoe UI. Numbers use JetBrains Mono, Menlo, Consolas or DejaVu Sans Mono. In each case the interface picks the first family installed on the system.
 
 ## ModernGUI
 
-`App` is the main window. It has seven tabs and a row of buttons.
+This is the earlier interface, in one file, and I keep it working. `App` is the main window. It has seven tabs and a row of buttons.
 
 | Tab | Class | Contents |
 | --- | --- | --- |

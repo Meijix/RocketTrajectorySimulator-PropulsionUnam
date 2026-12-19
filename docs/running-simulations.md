@@ -4,7 +4,7 @@
 
 ```bash
 python -m Simulador.src.VueloLibre        # no parachute
-python -m Simulador.src.VueloParacaidas   # drogue parachute at apogee
+python -m Simulador.src.VueloParacaidas   # drogue at apogee and main parachute at 450 m
 ```
 
 ## Launch conditions
@@ -13,14 +13,14 @@ python -m Simulador.src.VueloParacaidas   # drogue parachute at apogee
 
 | Name | Value in the repository | Meaning |
 | --- | --- | --- |
-| `riel` | 10 m at 83 degrees | launch rail |
+| `riel` | 10 m at 83 degrees | launch rail; the elevation was not recorded, and 83 degrees reproduces the GPS track of the real flight |
 | `azimut_riel` | 220 | compass bearing the rail leans toward |
 | `latitud_cord`, `longitud_cord`, `altitud_cord` | Spaceport America | launch site |
 | `viento_actual` | profile of the flight day, seed 2024 | wind |
 | `atmosfera_actual` | standard atmosphere plus 20 K at 1395 m | atmosphere |
 | `estado` | at rest on the rail | initial state |
 | `dt` | 0.01 | step in seconds for my integrators; for the SciPy methods it is only the first step, and the error control sets the rest |
-| `t_max` | 400 | time limit in seconds |
+| `t_max` | 1000 | time limit in seconds; the run ends earlier at impact |
 | `dt_out` | equal to `dt` | interval between saved points |
 | `integrador_actual` | `RK45` | integrator key (`RK45` is SciPy's key for Dormand-Prince 5(4), not Runge-Kutta-Fehlberg) |
 
@@ -41,7 +41,7 @@ To change the integrator, set `integrador_actual` to any key from the [catalog](
 
 ## Rocket definition
 
-[XitleFile.py](../Simulador/src/XitleFile.py) builds the Xitle II. It creates each component with its mass, position and dimensions, chains the external ones by placing each at the `bottom` of the one before, and collects them in two dictionaries. Then it creates the `Cohete` named `Xitle` with the static test thrust curve, the Cd table and the motor mass table, and attaches a drogue parachute with Cd 0.8 and area 0.7 m².
+[XitleFile.py](../Simulador/src/XitleFile.py) builds the Xitle II. It creates each component with its mass, position and dimensions, chains the external ones by placing each at the `bottom` of the one before, and collects them in two dictionaries. Then it creates the `Cohete` named `Xitle` with the static test thrust curve, the Cd table and the motor mass table, and attaches the two-stage recovery: a drogue with Cd 0.8 and area 0.7 m², and a main parachute with Cd 2.0 and area 1.8 m² that opens at 450 m above the site.
 
 Importing the module builds the rocket, so `from Simulador.src.XitleFile import Xitle` is enough to get it. Running the file prints its center of gravity, center of pressure, length, mass and total impulse.
 
@@ -53,9 +53,9 @@ To simulate a different rocket, copy this file, change the components and import
 
 ## Flight scripts
 
-[VueloLibre.py](../Simulador/src/VueloLibre.py) removes the parachute from the rocket, creates a `Vuelo` with the atmosphere and wind from the conditions module, calls `simular_vuelo`, and saves the result. A commented line switches the rocket to `XitleMod`.
+[VueloLibre.py](../Simulador/src/VueloLibre.py) removes both parachutes from the rocket, creates a `Vuelo` with the atmosphere and wind from the conditions module, calls `simular_vuelo`, and saves the result. A commented line switches the rocket to `XitleMod`.
 
-[VueloParacaidas.py](../Simulador/src/VueloParacaidas.py) does the same with a parachute of Cd 1.2 and area 0.802 m² that opens at apogee.
+[VueloParacaidas.py](../Simulador/src/VueloParacaidas.py) does the same with the two-stage recovery. The drogue opens at apogee and the main parachute when the rocket descends through `ALTURA_MAIN`, 450 m above the site. Commenting out the line that adds the main parachute leaves a flight with the drogue alone.
 
 Both print the run time. A free flight with Dormand-Prince 5(4) takes a few seconds.
 
@@ -91,7 +91,10 @@ The columns `viento_vecs`, `accels` and `palancas` hold whole vectors written as
 | `d_ext` | outer diameter |
 | `t_MECO` | burnout time |
 | `tiempo_salida_riel`, `tiempo_apogeo`, `tiempo_impacto` | event times |
+| `tiempo_despliegue_principal` | time the main parachute opens, or `null` without one |
 | `max_altitude`, `max_speed` | apogee and top speed |
 | `max_acceleration_linear`, `max_acceleration_angular` | largest accelerations |
 
 The plotting and animation scripts read these two files. The [analysis page](analysis-scripts.md) describes them.
+
+These scripts are the direct way to the library. To change one parameter and get a table back, the interface backend is shorter, as the [interface page](gui.md#running-a-flight-without-the-window) shows.

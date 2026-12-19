@@ -34,4 +34,4 @@ These three scripts look at the records of the real flight in [Archivos/DatosVue
 
 [angulos_euler.py](../Extras/NoImplementadoAun/angulos_euler.py) builds rotation matrices about the three axes and recovers Euler angles from a matrix. I wrote it as a first step toward six degrees of freedom.
 
-[calculos_estructurales.py](../Extras/NoImplementadoAun/calculos_estructurales.py) is a placeholder for structural calculations and contains only an import.
+[calculos_estructurales.py](../Extras/NoImplementadoAun/calculos_estructurales.py) is a placeholder for structural calculations and contains only an import. The structural calculations that exist today are in the physics package, in [cargas.py](../Paquetes/PaqueteFisica/cargas.py) and [resistencia.py](../Paquetes/PaqueteFisica/resistencia.py).

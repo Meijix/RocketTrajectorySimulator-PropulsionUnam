@@ -7,7 +7,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests
 ```
 
-It takes about half a minute. Most of that time goes into the full flights.
+It has 169 tests and takes about a minute. Most of that time goes into the full flights.
 
 ## Shared setup
 
@@ -25,6 +25,9 @@ It defines `volar(**cambios)`, which simulates the Xitle II through the interfac
 | [test_geografia.py](../tests/test_geografia.py) | the coordinate conversions, the wind direction conversion, the Web Mercator pixels and the interactive map file |
 | [test_vuelo.py](../tests/test_vuelo.py) | full flights |
 | [test_gui_backend.py](../tests/test_gui_backend.py) | the default parameters reproduce the Xitle II, the stability analysis, and the validation messages |
+| [test_cargas.py](../tests/test_cargas.py) | the beam loads against cases with a known answer, the mass distribution, and the load envelope of the Xitle II |
+| [test_resistencia.py](../tests/test_resistencia.py) | the buckling and flutter formulas, their trends, and the check of the Xitle II with its default materials and with others |
+| [test_propulsion_gui.py](../tests/test_propulsion_gui.py) | every backend parameter has a field in PropulsionGUI, the plotted series exist in the results, and the time cursor follows the curves |
 
 ## Flight tests
 
@@ -40,6 +43,16 @@ The fourth group covers the site. The impact coordinates are consistent with the
 
 The last group pins down fixes to the model. On the rail the rocket neither sinks nor leaves the axis. Propellant is consumed during the whole burn and in proportion to the impulse. The inertia drops as propellant is used. The fin centroid matches the trapezoid formula. The normal force restores the rocket for any angle of attack.
 
+## Structural tests
+
+[test_cargas.py](../tests/test_cargas.py) starts with beams whose loads can be worked out by hand: a beam pushed from the tail, one with drag at the nose and thrust at the tail, one resting on its base, a free beam with a transverse force at the tip, and a beam in free fall, which carries no load. Then it checks the rocket. The mass distribution keeps the mass and the center of gravity, the loads vanish at both ends in every case, the largest compression falls near the largest thrust and grows toward the tail, the gust raises the bending and not the compression, and on the rail there is only axial load.
+
+[test_resistencia.py](../tests/test_resistencia.py) checks the classical buckling stress and the knockdown factors against hand values, a tube under pure compression and under pure bending, and the flutter speed against the formula and its trends with thickness, shear modulus, air pressure and span. It also checks the result for the Xitle II, with its sections, their materials and flight loads far from buckling, and that a different material changes it.
+
+## Interface tests
+
+[test_propulsion_gui.py](../tests/test_propulsion_gui.py) does not open a window. It checks the tables that define the form and the plots. Every field names a backend parameter and no rocket parameter is left without a field, so a parameter added to the backend and not to the form makes the suite fail and name it. The plot tests build a figure with the Agg backend and check that the cursor sits on the curve and that the rocket marker of the trajectory plot turns with the pitch angle.
+
 ## Running part of the suite
 
 ```bash
@@ -48,3 +61,5 @@ python -m pytest tests -k viento
 ```
 
 The integrator, catalog and atmosphere tests do not simulate a flight and finish in a few seconds.
+
+The workflow that builds the executables does not run this suite. It runs the self test of each executable, which opens the window and simulates one flight.
