@@ -1,9 +1,13 @@
-"""Capturas de la interfaz gráfica para la figura 4 del artículo.
+"""Capturas de la interfaz gráfica para la figura de la interfaz del artículo.
 
 Abre la interfaz, recorre sus pestañas, corre el vuelo del Xitle II de la sección 5 y guarda
 una imagen de cada pantalla en figuras/interfaz/. Necesita una pantalla; en un servidor sin ella:
 
     xvfb-run -a -s "-screen 0 2800x1800x24" python -m articulo_boletin.capturas_interfaz
+
+Por omisión usa el modo claro, que es el que se imprime mejor sobre papel. Con el argumento
+`oscuro` hace las mismas capturas en modo oscuro y las guarda en figuras/interfaz/oscuro/.
+El modo se fija solo para esta corrida: no lee ni cambia el que recuerda la interfaz.
 
 La captura se hace con `import` de ImageMagick. ESCALA = 2 duplica el tamaño de todo para
 que el texto se lea bien impreso (la ventana de 1400 x 900 queda en 2800 x 1800 píxeles).
@@ -19,17 +23,21 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figuras", "interfaz")
 ESCALA = 2.0
+MODO = "claro"
 
 
-def main():
+def main(modo=MODO):
     import customtkinter as ctk
     from Simulador.GUI import backend
-    from Simulador.GUI.propulsion.app import App
+    from Simulador.GUI.propulsion import app as ventana
 
+    ventana.modo_guardado = lambda: modo          # el modo de esta corrida, sin leer el del usuario
+    ventana.guardar_modo = lambda nuevo: None     # ni cambiarlo
+    salida = SALIDA if modo == "claro" else os.path.join(SALIDA, modo)
     ctk.set_widget_scaling(ESCALA)
     ctk.set_window_scaling(ESCALA)
-    os.makedirs(SALIDA, exist_ok=True)
-    app = App()
+    os.makedirs(salida, exist_ok=True)
+    app = ventana.App()
     app.geometry("1400x900+0+0")
 
     def asentar(segundos=1.2):
@@ -41,7 +49,7 @@ def main():
     def capturar(pestana, archivo):
         app.navegacion.elegir(pestana)
         asentar()
-        subprocess.run(["import", "-window", "root", os.path.join(SALIDA, archivo)], check=True)
+        subprocess.run(["import", "-window", "root", os.path.join(salida, archivo)], check=True)
         print("captura", archivo)
 
     asentar(2.0)
@@ -77,4 +85,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else MODO)
