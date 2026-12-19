@@ -1,0 +1,15 @@
+condición,esperado,en el archivo,coincide
+Latitud del sitio (°),32.9475,32.9480,True
+Longitud del sitio (°),-106.9102,-106.9100,True
+Altitud del sitio (m s. n. m.),1395.0,1395.0,True
+Temperatura en el sitio (°C),24.50,24.50,True
+Presión en el sitio (mbar),855.45,855.60,True
+Viento en el sitio (m/s),1.08,1.08,True
+Dirección del viento en el sitio (°),121,121,True
+"Viento a lo largo del ascenso, diferencia máxima con el perfil (m/s)",0.00,0.00,True
+Elevación del riel (°),82.50,82.51,True
+Dirección del riel (°),220,220,True
+Masa al despegue (kg),46.60,46.60,True
+Altura al dejar el riel de 10 m (m),9.91,9.93,True
+Paso de tiempo máximo (s),0.010,0.010,True
+Paracaídas,sin despliegue,sin despliegue,True

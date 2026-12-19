@@ -112,11 +112,18 @@ if __name__ == "__main__":
     # OpenRocket: la corrida con las condiciones del día, si ya está exportada en datos/openrocket_dia.csv
     # (ver openrocket.py); si no, la corrida vieja del repositorio, que no es comparable
     ruta_trayectoria_or = os.path.join(TABLAS, "trayectoria_openrocket.csv")
-    if os.path.exists(openrocket.RUTA_EXPORTACION):
+    revision = openrocket.comprobar() if os.path.exists(openrocket.RUTA_EXPORTACION) else None
+    if revision is not None and revision["coincide"].all():
         trayectoria_or = openrocket.leer()
         corridas["OpenRocket"] = magnitudes(trayectoria_or, z_final)
         trayectoria_or.to_csv(ruta_trayectoria_or, index=False)
+        revision.to_csv(os.path.join(TABLAS, "openrocket_condiciones.csv"), index=False)
     else:
+        if revision is not None:
+            print("La exportación de OpenRocket no es de una corrida con las condiciones del día y no se usa:")
+            print(revision.to_string(index=False))
+        if os.path.exists(ruta_trayectoria_or):
+            os.remove(ruta_trayectoria_or)
         corridas["OpenRocket (archivo del repositorio; no comparable)"] = magnitudes(openrocket_archivo(), z_final)
     # La misma simulación con la configuración anterior del simulador (DOP853, paso máximo 0.01 s): debe dar lo mismo
     vuelo, estado0 = crear_vuelo(elevacion)
