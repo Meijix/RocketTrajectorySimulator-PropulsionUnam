@@ -1,0 +1,4 @@
+curva,z_final_m,vz_final_ms,vh_final_ms,error_z_descenso_m,error_vz_descenso_ms,apogeo_desde_inercia_m,t_apogeo_desde_inercia_s
+simulador,342.288,-274.729,37.787,17.518,1.38,6564.383,42.304
+openrocket,647.43,-247.633,31.579,109.752,11.729,6506.781,41.874
+medido (GPS),394.676,-273.406,37.795,,,6569.53,42.318
